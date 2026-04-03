@@ -1,0 +1,11 @@
+{
+  "permissions": {
+    "allow": [
+      "Bash(pip install:*)",
+      "Bash(pytest tests/test_calculations.py -v)",
+      "Bash(python housing_report.py --output report_default.pdf)",
+      "Bash(python -c ':*)",
+      "Bash(python -c \"import os; size = os.path.getsize\\('report_default.pdf'\\); print\\(f'PDF size: {size:,} bytes \\({size//1024} KB\\)'\\)\")"
+    ]
+  }
+}
