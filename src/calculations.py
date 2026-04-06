@@ -150,8 +150,9 @@ def compute_homeowner_table(
     n_months = inp.mortgage_term * 12
     pmt = _pmt(r_monthly, n_months, inp.mortgage_amount)
 
-    # Monthly running base (without eigenwoningforfait) used for escalation
-    monthly_running_base = inp.erfpacht + inp.vve + 150 + 30  # €750
+    # Monthly running base (without eigenwoningforfait) used for escalation.
+    # Matches Sheet 2 cell B18 — can differ from Sheet 1 individual line items.
+    monthly_running_base = inp.monthly_running_base
 
     selling_costs_pct = selling_costs.selling_costs_pct
 

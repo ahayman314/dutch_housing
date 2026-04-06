@@ -1,5 +1,9 @@
 """
-Verification tests — numbers must match the Excel images.
+Verification tests — numbers verified against 'Amsterdam Housing.xlsx'.
+
+Sheet 1: Amsterdam Home Costs
+Sheet 2: 30-Year Analysis V2
+
 Run with: pytest tests/test_calculations.py -v
 """
 import sys
@@ -18,15 +22,19 @@ from src.calculations import (
 )
 
 # ---------------------------------------------------------------------------
-# Reference inputs — matches the Excel default scenario (images 1–5)
+# Reference inputs — verified against Excel (Amsterdam Housing.xlsx)
 # ---------------------------------------------------------------------------
+# Sheet 1 inputs:
+#   interest_rate = 4.0%, under_35_first = No, price_to_rent = 20
+# Sheet 2 inputs (may differ from Sheet 1):
+#   price_to_rent = 18, monthly_running_base = 750 (hardcoded in Sheet 2 cell B18)
 REF = ReportInputs(
     address="Test property, Amsterdam",
     purchase_price=550_000,
-    under_35_first=True,
+    under_35_first=False,       # Excel C8 = "No"
     new_build=False,
     mortgage_amount=550_000,
-    interest_rate=0.0444,       # 4.44% — as shown in image 4
+    interest_rate=0.04,         # Excel C12 = 4.0%
     mortgage_term=30,
     fixed_rate_period=10,
     woz_value=700_000,
@@ -34,38 +42,42 @@ REF = ReportInputs(
     buyers_agent=True,
     bank_guarantee=True,
     appreciation=0.04,
-    price_to_rent=20,
+    price_to_rent=18,           # Excel Sheet 2 C11 = 18 (differs from Sheet 1 C22 = 20)
     rent_increase=0.03,
     stock_return=0.10,
     maintenance_pct=0.002,
     erfpacht=200,
     vve=250,
+    monthly_running_base=750,   # Excel Sheet 2 C18 = 750
 )
 
+
 # ---------------------------------------------------------------------------
-# Checkpoint A — Buying costs (images 1–2, image 5 total)
+# Checkpoint A — Buying costs  (Excel Sheet 1, rows 33–51)
 # ---------------------------------------------------------------------------
 class TestBuyingCosts:
     def setup_method(self):
         self.bc = compute_buying_costs(REF)
 
-    def test_transfer_tax_zero_under35(self):
-        """Under-35 first-home buyer at ≤€555k → 0% transfer tax."""
-        assert self.bc.transfer_tax == 0.0
+    def test_transfer_tax_standard(self):
+        """Under_35=No → 2% transfer tax. Excel C33 = 11,000."""
+        assert self.bc.transfer_tax == pytest.approx(11_000.0, rel=1e-6)
 
     def test_buyers_agent(self):
-        assert self.bc.buyers_agent_cost == pytest.approx(9_982.50, rel=1e-3)
+        """Excel C35 = 9,982.50."""
+        assert self.bc.buyers_agent_cost == pytest.approx(9_982.50, rel=1e-6)
 
     def test_structural_survey(self):
+        """Excel C34 = 300."""
         assert self.bc.structural_survey == 300.0
 
     def test_subtotal_property_specific(self):
-        # 0 + 300 + 9982.50 = 10,282.50
-        assert self.bc.subtotal_property_specific == pytest.approx(10_282.50, rel=1e-3)
+        """Excel C37 = 21,282.50."""
+        assert self.bc.subtotal_property_specific == pytest.approx(21_282.50, rel=1e-6)
 
-    def test_bank_guarantee(self):
-        # 550,000 * 10% * 1% = 550
-        assert self.bc.bank_guarantee_fee == pytest.approx(550.0, rel=1e-3)
+    def test_bank_guarantee_fee(self):
+        """Excel C47 = 550."""
+        assert self.bc.bank_guarantee_fee == pytest.approx(550.0, rel=1e-6)
 
     def test_fixed_transaction_costs(self):
         assert self.bc.notary_deed_transfer == 1_250.0
@@ -75,82 +87,99 @@ class TestBuyingCosts:
         assert self.bc.mortgage_advisor == 2_275.0
 
     def test_subtotal_transaction_financing(self):
-        # 1250+750+135+625+2275+550 = 5585
-        assert self.bc.subtotal_transaction_financing == pytest.approx(5_585.0, rel=1e-3)
+        """Excel C49 = 5,585."""
+        assert self.bc.subtotal_transaction_financing == pytest.approx(5_585.0, rel=1e-6)
 
-    def test_total_buying_costs_with_exemption(self):
-        """Under-35 exemption: no transfer tax → total = survey + agent + transaction costs."""
-        # 300 + 9982.50 + 5585 = 15,867.50
-        assert self.bc.total_buying_costs == pytest.approx(15_867.50, rel=1e-3)
+    def test_total_buying_costs(self):
+        """Excel C51 = 26,867.50."""
+        assert self.bc.total_buying_costs == pytest.approx(26_867.50, rel=1e-6)
 
-    @pytest.mark.xfail(reason="Needs Excel verification: target €34,868 may be misread from thumbnail")
-    def test_total_buying_costs_excel_target(self):
-        """IMAGE 5 TARGET: €34,868 — to be confirmed against actual Excel."""
-        assert self.bc.total_buying_costs == pytest.approx(34_868, rel=2e-2)
+    def test_buying_costs_pct(self):
+        """Excel C52 = 4.885%."""
+        assert self.bc.buying_costs_pct == pytest.approx(0.04885, rel=1e-3)
 
-    def test_transfer_tax_standard(self):
-        """Non-exempt buyer pays 2%."""
-        inp = ReportInputs(purchase_price=550_000, under_35_first=False, new_build=False)
+    def test_own_funds_required(self):
+        """Excel C54 = 26,867.50 (mortgage covers full price)."""
+        assert self.bc.own_funds_required == pytest.approx(26_867.50, rel=1e-6)
+
+    def test_transfer_tax_under35_exempt(self):
+        """Under-35 first-home buyer at ≤€555k → 0% transfer tax."""
+        from src.models import ReportInputs
+        inp = ReportInputs(purchase_price=550_000, under_35_first=True, new_build=False,
+                           buyers_agent=False, bank_guarantee=False)
         bc = compute_buying_costs(inp)
-        assert bc.transfer_tax == pytest.approx(11_000.0, rel=1e-3)
+        assert bc.transfer_tax == 0.0
 
     def test_transfer_tax_new_build(self):
-        inp = ReportInputs(purchase_price=550_000, new_build=True)
+        from src.models import ReportInputs
+        inp = ReportInputs(purchase_price=550_000, new_build=True,
+                           buyers_agent=False, bank_guarantee=False)
         bc = compute_buying_costs(inp)
         assert bc.transfer_tax == 0.0
 
 
 # ---------------------------------------------------------------------------
-# Checkpoint B — Monthly costs (images 2–3, image 4)
+# Checkpoint B — Monthly costs  (Excel Sheet 1, rows 58–81)
 # ---------------------------------------------------------------------------
 class TestMonthlyCosts:
     def setup_method(self):
         self.mc = compute_monthly_costs(REF)
 
     def test_mortgage_payment(self):
-        """IMAGE 4: gross annuity payment ~€2,749/mo."""
-        assert self.mc.mortgage_payment == pytest.approx(2_749, rel=2e-2)
+        """Excel C58 = 2,625.784…"""
+        assert self.mc.mortgage_payment == pytest.approx(2_625.784, rel=1e-4)
+
+    def test_mortgage_interest_yr1(self):
+        """Excel C61 = 1,833.333…  (550,000 × 4% / 12)"""
+        assert self.mc.mortgage_interest_yr1 == pytest.approx(1_833.333, rel=1e-4)
+
+    def test_mortgage_interest_deduction(self):
+        """Excel C62 = -687.50."""
+        assert self.mc.mortgage_interest_deduction == pytest.approx(-687.50, rel=1e-4)
+
+    def test_net_mortgage_cost_yr1(self):
+        """Excel C64 = 1,938.284…"""
+        assert self.mc.net_mortgage_cost_yr1 == pytest.approx(1_938.284, rel=1e-4)
 
     def test_eigenwoningforfait(self):
-        # 700,000 * 0.0035 / 12 = 204.17
-        assert self.mc.eigenwoningforfait == pytest.approx(204.17, rel=1e-3)
+        """Excel C74 = 204.167  (700,000 × 0.35% / 12)"""
+        assert self.mc.eigenwoningforfait == pytest.approx(204.167, rel=1e-4)
 
     def test_eigenwoningforfait_tax_impact(self):
-        # 204.17 * 37.5% = 76.56
-        assert self.mc.eigenwoningforfait_tax_impact == pytest.approx(76.56, rel=1e-2)
+        """Excel C75 = 76.5625  (204.167 × 37.5%)"""
+        assert self.mc.eigenwoningforfait_tax_impact == pytest.approx(76.5625, rel=1e-4)
 
     def test_total_running_costs(self):
-        # 200 + 250 + 150 + 30 + 76.56 = 706.56
-        assert self.mc.total_running_costs == pytest.approx(706.56, rel=1e-2)
+        """Excel C77 = 706.5625."""
+        assert self.mc.total_running_costs == pytest.approx(706.5625, rel=1e-4)
 
     def test_total_monthly_yr1(self):
-        """Net mortgage (after deduction) + running costs."""
-        # With 4.44%, mortgage PMT ~2767, deduction ~763, net ~2004; running ~707 → ~2711
-        assert self.mc.total_monthly_yr1 == pytest.approx(2_711, rel=1e-2)
+        """Excel C79 = 2,644.847…"""
+        assert self.mc.total_monthly_yr1 == pytest.approx(2_644.847, rel=1e-4)
 
-    @pytest.mark.xfail(reason="Needs Excel verification: target €2,849 may be misread from thumbnail")
-    def test_total_monthly_yr1_excel_target(self):
-        """IMAGE 3 TARGET: ~€2,849/mo — to be confirmed against actual Excel."""
-        assert self.mc.total_monthly_yr1 == pytest.approx(2_849, rel=2e-2)
+    def test_total_annual_yr1(self):
+        """Excel C123 = 31,738.16."""
+        assert self.mc.total_annual_yr1 == pytest.approx(31_738.16, rel=1e-3)
 
 
 # ---------------------------------------------------------------------------
-# Checkpoint F — Selling costs (image 3)
+# Checkpoint F — Selling costs  (Excel Sheet 1, rows 85–98)
 # ---------------------------------------------------------------------------
 class TestSellingCosts:
     def setup_method(self):
         self.sc = compute_selling_costs(REF)
 
     def test_sellers_agent(self):
-        """IMAGE 3: ~€9,983."""
-        assert self.sc.sellers_agent == pytest.approx(9_982.50, rel=1e-3)
+        """Excel C85 = 9,982.50."""
+        assert self.sc.sellers_agent == pytest.approx(9_982.50, rel=1e-6)
 
     def test_selling_costs_pct(self):
-        assert self.sc.selling_costs_pct == pytest.approx(0.01815, rel=1e-2)
+        """Excel C98 = 1.815%."""
+        assert self.sc.selling_costs_pct == pytest.approx(0.01815, rel=1e-4)
 
 
 # ---------------------------------------------------------------------------
-# Checkpoint C — Homeowner table (images 4–5)
+# Checkpoint C — Homeowner table  (Excel Sheet 2, cols B–M)
 # ---------------------------------------------------------------------------
 class TestHomeownerTable:
     def setup_method(self):
@@ -167,32 +196,49 @@ class TestHomeownerTable:
     def test_year0_home_equity(self):
         assert self.ht[0].home_equity == 0
 
-    def test_year30_home_value(self):
-        """4% appreciation × 30 years from €550k."""
-        # 550,000 × 1.04^30 = ~1,783,869
-        assert self.ht[30].home_value == pytest.approx(1_783_869, rel=1e-3)
+    def test_year0_cash_burned(self):
+        """Excel J24 = 26,868."""
+        assert self.ht[0].cash_burned == pytest.approx(26_868, rel=1e-3)
 
-    @pytest.mark.xfail(reason="Needs Excel verification: €1,702,654 implies purchase_price ~€525k at 4%, not €550k")
-    def test_year30_home_value_excel_target(self):
-        """IMAGE 5 TARGET: ~€1,702,654 — to be confirmed against actual Excel."""
-        assert self.ht[30].home_value == pytest.approx(1_702_654, rel=2e-2)
+    def test_year0_net_wealth(self):
+        """Excel M24 = -36,850.50."""
+        assert self.ht[0].net_wealth == pytest.approx(-36_850.50, rel=1e-3)
+
+    def test_year1_home_value(self):
+        """Excel C25 = 572,000."""
+        assert self.ht[1].home_value == pytest.approx(572_000, rel=1e-6)
+
+    def test_year1_interest(self):
+        """Excel F25 = 22,000  (550,000 × 4%)."""
+        assert self.ht[1].interest_pretax == pytest.approx(22_000, rel=1e-5)
+
+    def test_year1_running_maintenance(self):
+        """Excel I25 = 10,100  (12×750×1 + 550,000×0.2%)."""
+        assert self.ht[1].running_maintenance == pytest.approx(10_100, rel=1e-5)
+
+    def test_year10_net_wealth(self):
+        """Excel M34 = -24,102.95."""
+        assert self.ht[10].net_wealth == pytest.approx(-24_102.95, rel=1e-3)
+
+    def test_year30_home_value(self):
+        """Excel C54 = 1,783,868.63."""
+        assert self.ht[30].home_value == pytest.approx(1_783_868.63, rel=1e-5)
 
     def test_year30_mortgage_balance(self):
+        """Excel D54 = 0."""
         assert self.ht[30].mortgage_balance == pytest.approx(0, abs=1)
 
-    def test_year30_net_wealth(self):
-        """Equity minus selling costs minus cumulative cash burned."""
-        # With under_35=True (no transfer tax), buying costs €15,868; formula-derived
-        assert self.ht[30].net_wealth == pytest.approx(414_120, rel=1e-2)
+    def test_year30_cash_burned(self):
+        """Excel J54 = 1,396,633.94."""
+        assert self.ht[30].cash_burned == pytest.approx(1_396_633.94, rel=1e-4)
 
-    @pytest.mark.xfail(reason="Needs Excel verification: target €354,857 depends on Excel inputs")
-    def test_year30_net_wealth_excel_target(self):
-        """IMAGE 5 TARGET: €354,857 — to be confirmed against actual Excel."""
-        assert self.ht[30].net_wealth == pytest.approx(354_857, rel=3e-2)
+    def test_year30_net_wealth(self):
+        """Excel M54 = 354,857.47."""
+        assert self.ht[30].net_wealth == pytest.approx(354_857.47, rel=1e-4)
 
 
 # ---------------------------------------------------------------------------
-# Checkpoint D — Renter table (image 5)
+# Checkpoint D — Renter table  (Excel Sheet 2, cols O–S)
 # ---------------------------------------------------------------------------
 class TestRenterTable:
     def setup_method(self):
@@ -200,45 +246,58 @@ class TestRenterTable:
         sc = compute_selling_costs(REF)
         ht = compute_homeowner_table(REF, bc, sc)
         self.rt = compute_renter_table(REF, bc, ht)
+        self.ht = ht
 
     def test_year0_stock_portfolio(self):
-        bc = compute_buying_costs(REF)
-        assert self.rt[0].stock_portfolio == pytest.approx(bc.total_buying_costs, rel=1e-6)
+        """Excel R24 = 26,868 (starts with total buying costs)."""
+        assert self.rt[0].stock_portfolio == pytest.approx(26_868, rel=1e-3)
 
-    def test_monthly_rent(self):
-        # 550,000 / (20 * 12) = 2,291.67
-        assert self.rt[1].monthly_rent == pytest.approx(2_291.67, rel=1e-3)
+    def test_year0_net_wealth(self):
+        """Excel S24 = 26,868."""
+        assert self.rt[0].net_wealth == pytest.approx(26_868, rel=1e-3)
+
+    def test_monthly_rent_yr1(self):
+        """Excel Q25 = 2,546.296…  (550,000 / (18×12))."""
+        assert self.rt[1].monthly_rent == pytest.approx(2_546.296, rel=1e-4)
+
+    def test_year1_renter_yearly_cost(self):
+        """Excel P25 = 30,555.56."""
+        assert self.rt[1].renter_yearly_cost == pytest.approx(30_555.56, rel=1e-4)
+
+    def test_year1_surplus(self):
+        """Excel N25 = 2,980.14 (owner costs more in yr1)."""
+        assert self.rt[1].surplus_to_renter == pytest.approx(2_980.14, rel=1e-3)
+
+    def test_year1_stock_portfolio(self):
+        """Excel R25 = 32,683.95."""
+        assert self.rt[1].stock_portfolio == pytest.approx(32_683.95, rel=1e-4)
+
+    def test_year1_net_wealth(self):
+        """Excel S25 = 2,128.40."""
+        assert self.rt[1].net_wealth == pytest.approx(2_128.40, rel=1e-3)
+
+    def test_year30_rent_paid(self):
+        """Excel O54 = 1,453,693.26."""
+        assert self.rt[30].rent_paid_cumulative == pytest.approx(1_453_693.26, rel=1e-4)
+
+    def test_year30_stock_portfolio(self):
+        """Excel R54 = 651,612.79."""
+        assert self.rt[30].stock_portfolio == pytest.approx(651_612.79, rel=1e-4)
 
     def test_year30_net_wealth(self):
-        """Stock portfolio minus cumulative rent paid."""
-        assert self.rt[30].net_wealth == pytest.approx(-524_550, rel=1e-2)
-
-    @pytest.mark.xfail(reason="Needs Excel verification: target (€802,080) depends on Excel inputs")
-    def test_year30_net_wealth_excel_target(self):
-        """IMAGE 5 TARGET: (€802,080) — to be confirmed against actual Excel."""
-        assert self.rt[30].net_wealth == pytest.approx(-802_080, rel=3e-2)
+        """Excel S54 = -802,080.47."""
+        assert self.rt[30].net_wealth == pytest.approx(-802_080.47, rel=1e-4)
 
 
 # ---------------------------------------------------------------------------
-# Checkpoint E — Breakeven (image 5)
+# Checkpoint E — Breakeven  (Excel Sheet 2, C65)
 # ---------------------------------------------------------------------------
 class TestBreakeven:
-    def test_breakeven_formula(self):
-        """Breakeven is a positive integer <= 360."""
+    def test_breakeven_32_months(self):
+        """Excel C65 = 32 months."""
         bc = compute_buying_costs(REF)
         sc = compute_selling_costs(REF)
         ht = compute_homeowner_table(REF, bc, sc)
         rt = compute_renter_table(REF, bc, ht)
         months = compute_breakeven(ht, rt)
-        assert months is not None
-        assert 1 <= months <= 360
-
-    @pytest.mark.xfail(reason="Needs Excel verification: 62 months depends on exact Excel inputs")
-    def test_breakeven_excel_target(self):
-        """IMAGE 5 TARGET: 62 months — to be confirmed against actual Excel."""
-        bc = compute_buying_costs(REF)
-        sc = compute_selling_costs(REF)
-        ht = compute_homeowner_table(REF, bc, sc)
-        rt = compute_renter_table(REF, bc, ht)
-        months = compute_breakeven(ht, rt)
-        assert months == pytest.approx(62, abs=2)
+        assert months == pytest.approx(32, abs=1)

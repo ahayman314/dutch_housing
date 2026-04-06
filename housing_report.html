@@ -1,0 +1,1413 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Amsterdam Housing — Buy vs. Rent</title>
+<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.3/dist/chart.umd.min.js"></script>
+<style>
+:root {
+  --blue:       #1F4E79;
+  --mid-blue:   #2E75B6;
+  --light-blue: #D6E4F0;
+  --orange:     #C55A11;
+  --green:      #375623;
+  --light-green:#E2EFDA;
+  --dark:       #404040;
+  --mid-gray:   #808080;
+  --light-gray: #F2F2F2;
+  --sidebar-w:  290px;
+}
+
+* { box-sizing: border-box; margin: 0; padding: 0; }
+
+body {
+  font-family: system-ui, -apple-system, sans-serif;
+  font-size: 13px;
+  color: var(--dark);
+  display: grid;
+  grid-template-columns: var(--sidebar-w) 1fr;
+  height: 100vh;
+  overflow: hidden;
+  background: var(--light-gray);
+}
+
+/* ── Sidebar ── */
+#sidebar {
+  background: var(--blue);
+  color: #fff;
+  overflow-y: auto;
+  padding: 14px 12px 20px;
+  scrollbar-width: thin;
+  scrollbar-color: rgba(255,255,255,.3) transparent;
+}
+#sidebar h1 {
+  font-size: 13px;
+  font-weight: 700;
+  letter-spacing: .5px;
+  text-transform: uppercase;
+  opacity: .7;
+  margin-bottom: 14px;
+}
+.param-section {
+  font-size: 10px;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: .8px;
+  opacity: .55;
+  margin: 14px 0 6px;
+  padding-bottom: 3px;
+  border-bottom: 1px solid rgba(255,255,255,.15);
+}
+.input-group {
+  margin-bottom: 9px;
+}
+.input-group label {
+  display: block;
+  font-size: 11px;
+  opacity: .85;
+  margin-bottom: 3px;
+}
+.input-row {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+.input-row input[type=range] {
+  flex: 1;
+  accent-color: #90C8F0;
+  cursor: pointer;
+}
+.input-row input[type=number],
+.input-row input[type=text] {
+  width: 72px;
+  padding: 3px 5px;
+  border: 1px solid rgba(255,255,255,.25);
+  border-radius: 4px;
+  background: rgba(255,255,255,.12);
+  color: #fff;
+  font-size: 12px;
+  text-align: right;
+}
+.input-row input[type=number]:focus,
+.input-row input[type=text]:focus {
+  outline: none;
+  border-color: rgba(255,255,255,.6);
+  background: rgba(255,255,255,.2);
+}
+.checkbox-group {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px 12px;
+  margin-bottom: 4px;
+}
+.checkbox-group label {
+  display: flex;
+  align-items: center;
+  gap: 5px;
+  font-size: 11px;
+  opacity: .85;
+  cursor: pointer;
+}
+.checkbox-group input[type=checkbox] {
+  accent-color: #90C8F0;
+  width: 13px;
+  height: 13px;
+  cursor: pointer;
+}
+.unit-hint {
+  font-size: 10px;
+  opacity: .5;
+  margin-left: 2px;
+}
+
+/* ── Main area ── */
+#main {
+  overflow-y: auto;
+  padding: 16px 18px 24px;
+}
+
+/* Summary cards */
+#summary-bar {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 10px;
+  margin-bottom: 14px;
+}
+.metric-card {
+  background: #fff;
+  border-radius: 8px;
+  padding: 12px 14px;
+  border-left: 4px solid var(--mid-blue);
+  box-shadow: 0 1px 3px rgba(0,0,0,.07);
+}
+.metric-card.green  { border-left-color: var(--green); }
+.metric-card.orange { border-left-color: var(--orange); }
+.metric-label {
+  font-size: 10px;
+  text-transform: uppercase;
+  letter-spacing: .5px;
+  color: var(--mid-gray);
+  margin-bottom: 4px;
+}
+.metric-value {
+  font-size: 18px;
+  font-weight: 700;
+  color: var(--blue);
+  line-height: 1.2;
+}
+.metric-value.negative { color: var(--orange); }
+.metric-sub {
+  font-size: 11px;
+  color: var(--mid-gray);
+  margin-top: 2px;
+}
+
+/* Charts grid */
+#charts-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 12px;
+  margin-bottom: 14px;
+}
+.chart-card {
+  background: #fff;
+  border-radius: 8px;
+  padding: 14px;
+  box-shadow: 0 1px 3px rgba(0,0,0,.07);
+}
+.chart-card.wide {
+  grid-column: 1 / -1;
+}
+.chart-title {
+  font-size: 12px;
+  font-weight: 700;
+  color: var(--blue);
+  margin-bottom: 10px;
+}
+
+/* Tabs */
+#tab-bar {
+  display: flex;
+  gap: 2px;
+  margin-bottom: 10px;
+}
+.tab-btn {
+  padding: 7px 16px;
+  border: none;
+  border-radius: 6px 6px 0 0;
+  cursor: pointer;
+  font-size: 12px;
+  font-weight: 600;
+  background: #ddd;
+  color: var(--mid-gray);
+  transition: background .15s;
+}
+.tab-btn.active {
+  background: #fff;
+  color: var(--blue);
+  box-shadow: 0 -1px 3px rgba(0,0,0,.06);
+}
+.tab-panel {
+  display: none;
+  background: #fff;
+  border-radius: 0 8px 8px 8px;
+  padding: 14px;
+  box-shadow: 0 1px 3px rgba(0,0,0,.07);
+  overflow-x: auto;
+}
+.tab-panel.active { display: block; }
+
+/* Tables */
+table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 11.5px;
+}
+th {
+  background: var(--blue);
+  color: #fff;
+  padding: 5px 8px;
+  text-align: right;
+  font-weight: 600;
+  white-space: nowrap;
+  position: sticky;
+  top: 0;
+}
+th:first-child { text-align: center; }
+td {
+  padding: 4px 8px;
+  text-align: right;
+  border-bottom: 1px solid #eee;
+  white-space: nowrap;
+}
+td:first-child { text-align: center; font-weight: 600; }
+tr:nth-child(even) td { background: var(--light-gray); }
+tr:last-child td { background: var(--light-blue); font-weight: 700; }
+.pos { color: var(--green); }
+.neg { color: var(--orange); }
+
+/* Sensitivity tables */
+.sensitivity-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr 1fr;
+  gap: 16px;
+}
+.sensitivity-grid h4 {
+  font-size: 11px;
+  color: var(--blue);
+  margin-bottom: 6px;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: .4px;
+}
+.cell-pos  { background: #e8f5e9; }
+.cell-neg  { background: #fff3e0; }
+.cell-hi   { background: var(--light-green); font-weight: 700; }
+
+/* Buying costs breakdown */
+#costs-grid {
+  display: grid;
+  grid-template-columns: 1fr 1.8fr;
+  gap: 12px;
+  margin-bottom: 14px;
+}
+.costs-card {
+  background: #fff;
+  border-radius: 8px;
+  padding: 14px;
+  box-shadow: 0 1px 3px rgba(0,0,0,.07);
+}
+.costs-title {
+  font-size: 11px;
+  font-weight: 700;
+  color: var(--blue);
+  text-transform: uppercase;
+  letter-spacing: .4px;
+  margin-bottom: 8px;
+  padding-bottom: 5px;
+  border-bottom: 2px solid var(--light-blue);
+}
+.cost-row {
+  display: flex;
+  justify-content: space-between;
+  padding: 3px 0;
+  font-size: 12px;
+  border-bottom: 1px solid #f0f0f0;
+}
+.cost-row.total {
+  font-weight: 700;
+  color: var(--blue);
+  border-top: 2px solid var(--blue);
+  border-bottom: none;
+  padding-top: 5px;
+  margin-top: 2px;
+}
+.cost-row .label { color: var(--dark); }
+.cost-row .note  { font-size: 10px; color: var(--mid-gray); font-weight: 400; }
+.cost-row .amount { color: var(--blue); font-weight: 600; }
+.resident-badge {
+  display: inline-block;
+  font-size: 9px; font-weight: 700; text-transform: uppercase; letter-spacing: .4px;
+  color: #2a7a5a; background: #e6f4ee;
+  border: 1px solid #a8d8c0;
+  border-radius: 3px; padding: 1px 4px; margin-left: 5px;
+  vertical-align: middle;
+}
+.cost-section-label {
+  font-size: 9.5px;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: .6px;
+  color: var(--mid-blue);
+  padding: 6px 0 2px;
+  border-bottom: 1px solid var(--light-blue);
+  margin-bottom: 1px;
+}
+/* Monthly card 4-column layout */
+.monthly-card .cost-row {
+  display: grid;
+  grid-template-columns: 1fr 78px 78px 78px 78px;
+  gap: 0 4px;
+  align-items: baseline;
+}
+.monthly-card .cost-row .amount { text-align: right; }
+.monthly-card .cost-row.single-amount {
+  display: flex;
+  justify-content: space-between;
+}
+.col-headers {
+  display: grid;
+  grid-template-columns: 1fr 78px 78px 78px 78px;
+  gap: 0 4px;
+  font-size: 9px; font-weight: 700; text-transform: uppercase;
+  letter-spacing: .4px; color: var(--mid-gray);
+  text-align: right; padding: 2px 0 4px;
+  border-bottom: 2px solid var(--light-blue);
+  margin-bottom: 4px;
+}
+.col-headers span:first-child { text-align: left; }
+</style>
+</head>
+<body>
+
+<!-- ═══════════════════════ SIDEBAR ═══════════════════════ -->
+<aside id="sidebar">
+  <h1>Amsterdam Housing</h1>
+
+  <div class="param-section">Property</div>
+  <div class="input-group">
+    <label>Purchase Price<span class="unit-hint">€</span></label>
+    <div class="input-row">
+      <input type="range" id="sl-purchase_price" min="100000" max="2000000" step="5000" value="550000">
+      <input type="number"  id="num-purchase_price" min="100000" max="2000000" step="5000" value="550000">
+    </div>
+  </div>
+  <div class="input-group">
+    <label>WOZ Value<span class="unit-hint">€</span></label>
+    <div class="input-row">
+      <input type="range" id="sl-woz_value" min="100000" max="2000000" step="5000" value="700000">
+      <input type="number"  id="num-woz_value" min="100000" max="2000000" step="5000" value="700000">
+    </div>
+  </div>
+  <div class="checkbox-group">
+    <label><input type="checkbox" id="cb-under_35_first"> Under 35 &amp; First Home</label>
+    <label><input type="checkbox" id="cb-new_build"> New Build</label>
+  </div>
+
+  <div class="param-section">Mortgage</div>
+  <div class="input-group">
+    <label>Loan-to-Value<span class="unit-hint">%</span></label>
+    <div class="input-row">
+      <input type="range" id="sl-ltv_pct" min="0" max="100" step="1" value="100">
+      <input type="number"  id="num-ltv_pct" min="0" max="100" step="1" value="100">
+    </div>
+    <div style="font-size:10px;opacity:.5;margin-top:2px;">Mortgage: <span id="derived-mortgage">€550.000</span></div>
+  </div>
+  <div class="input-group">
+    <label>Interest Rate<span class="unit-hint">%</span></label>
+    <div class="input-row">
+      <input type="range" id="sl-interest_rate" min="1" max="8" step="0.05" value="4">
+      <input type="number"  id="num-interest_rate" min="1" max="8" step="0.05" value="4.00">
+    </div>
+  </div>
+  <div class="input-group">
+    <label>Mortgage Term<span class="unit-hint">yrs</span></label>
+    <div class="input-row">
+      <input type="range" id="sl-mortgage_term" min="5" max="30" step="1" value="30">
+      <input type="number"  id="num-mortgage_term" min="5" max="30" step="1" value="30">
+    </div>
+  </div>
+
+  <div class="param-section">Tax &amp; Costs</div>
+  <div class="input-group">
+    <label>Marginal Tax Rate<span class="unit-hint">%</span></label>
+    <div class="input-row">
+      <input type="range" id="sl-tax_rate" min="20" max="50" step="0.5" value="37.5">
+      <input type="number"  id="num-tax_rate" min="20" max="50" step="0.5" value="37.5">
+    </div>
+  </div>
+  <div class="input-group">
+    <label>Erfpacht Canon<span class="unit-hint">€/mo</span></label>
+    <div class="input-row">
+      <input type="range" id="sl-erfpacht" min="0" max="1000" step="25" value="200">
+      <input type="number"  id="num-erfpacht" min="0" max="1000" step="25" value="200">
+    </div>
+  </div>
+  <div class="input-group">
+    <label>VvE Service Charge<span class="unit-hint">€/mo</span></label>
+    <div class="input-row">
+      <input type="range" id="sl-vve" min="0" max="1000" step="25" value="250">
+      <input type="number"  id="num-vve" min="0" max="1000" step="25" value="250">
+    </div>
+  </div>
+  <div class="input-group">
+    <label>Utilities (electricity, gas, water)<span class="unit-hint">€/mo</span></label>
+    <div class="input-row">
+      <input type="range" id="sl-energy" min="0" max="500" step="10" value="150">
+      <input type="number"  id="num-energy" min="0" max="500" step="10" value="150">
+    </div>
+  </div>
+  <div class="input-group">
+    <label>Maintenance Reserve<span class="unit-hint">% of value/yr</span></label>
+    <div class="input-row">
+      <input type="range" id="sl-maintenance_pct" min="0.05" max="2" step="0.05" value="0.2">
+      <input type="number"  id="num-maintenance_pct" min="0.05" max="2" step="0.05" value="0.20">
+    </div>
+  </div>
+  <div class="checkbox-group">
+    <label><input type="checkbox" id="cb-buyers_agent" checked> Buyer's Agent</label>
+    <label><input type="checkbox" id="cb-bank_guarantee" checked> Bank Guarantee</label>
+  </div>
+
+  <div class="param-section">Growth Assumptions</div>
+  <div class="input-group">
+    <label>Home Appreciation<span class="unit-hint">%/yr</span></label>
+    <div class="input-row">
+      <input type="range" id="sl-appreciation" min="0" max="10" step="0.1" value="4">
+      <input type="number"  id="num-appreciation" min="0" max="10" step="0.1" value="4.0">
+    </div>
+  </div>
+  <div class="input-group">
+    <label>Price-to-Rent Ratio<span class="unit-hint">×</span></label>
+    <div class="input-row">
+      <input type="range" id="sl-price_to_rent" min="10" max="40" step="1" value="18">
+      <input type="number"  id="num-price_to_rent" min="10" max="40" step="1" value="18">
+    </div>
+  </div>
+  <div class="input-group">
+    <label>Rent Increase<span class="unit-hint">%/yr</span></label>
+    <div class="input-row">
+      <input type="range" id="sl-rent_increase" min="0" max="8" step="0.1" value="3">
+      <input type="number"  id="num-rent_increase" min="0" max="8" step="0.1" value="3.0">
+    </div>
+  </div>
+  <div class="input-group">
+    <label>Stock Market Return<span class="unit-hint">%/yr</span></label>
+    <div class="input-row">
+      <input type="range" id="sl-stock_return" min="1" max="20" step="0.5" value="10">
+      <input type="number"  id="num-stock_return" min="1" max="20" step="0.5" value="10.0">
+    </div>
+  </div>
+  <div class="input-group">
+    <label>Inflation<span class="unit-hint">%/yr</span></label>
+    <div class="input-row">
+      <input type="range" id="sl-inflation" min="0" max="8" step="0.1" value="2.5">
+      <input type="number"  id="num-inflation" min="0" max="8" step="0.1" value="2.5">
+    </div>
+  </div>
+</aside>
+
+<!-- ═══════════════════════ MAIN ═══════════════════════ -->
+<main id="main">
+
+  <!-- Summary cards -->
+  <div id="summary-bar">
+    <div class="metric-card">
+      <div class="metric-label">Total Buying Costs</div>
+      <div class="metric-value" id="m-buying-costs">—</div>
+      <div class="metric-sub" id="m-buying-costs-pct">—</div>
+    </div>
+    <div class="metric-card">
+      <div class="metric-label">Net Monthly Cost (Yr 1)</div>
+      <div class="metric-value" id="m-monthly">—</div>
+      <div class="metric-sub" id="m-monthly-rent">vs rent —</div>
+    </div>
+    <div class="metric-card green">
+      <div class="metric-label">Breakeven</div>
+      <div class="metric-value" id="m-breakeven">—</div>
+      <div class="metric-sub">from purchase</div>
+    </div>
+    <div class="metric-card">
+      <div class="metric-label">Net Wealth at Year 30</div>
+      <div class="metric-value" id="m-buy-yr30">—</div>
+      <div class="metric-sub" id="m-rent-yr30">Rent: —</div>
+    </div>
+  </div>
+
+  <!-- Buying costs breakdown cards -->
+  <div id="costs-grid">
+    <div class="costs-card">
+      <div class="costs-title">One-Time Buying Costs</div>
+
+      <div class="cost-section-label">Agent</div>
+      <div class="cost-row">
+        <span class="label">Buyer's Agent <span class="note">(aankoopmakelaar — 1.5% + 21% VAT; strongly recommended in Amsterdam)</span></span>
+        <span class="amount" id="c-buyers-agent">—</span>
+      </div>
+
+      <div class="cost-section-label">Transfer &amp; Registration</div>
+      <div class="cost-row">
+        <span class="label">Transfer Tax <span class="note">(overdrachtsbelasting — 2% of price; 0% if new-build or under-35 first home &lt;€555k)</span></span>
+        <span class="amount" id="c-transfer-tax">—</span>
+      </div>
+      <div class="cost-row">
+        <span class="label">Notary — Deed of Transfer <span class="note">(notaris leveringsakte — transfers legal ownership; exists regardless of mortgage)</span></span>
+        <span class="amount">€1,250</span>
+      </div>
+      <div class="cost-row">
+        <span class="label">Kadaster <span class="note">(land registry — registers new ownership; required for all property transfers)</span></span>
+        <span class="amount">€135</span>
+      </div>
+
+      <div class="cost-section-label">Other</div>
+      <div class="cost-row">
+        <span class="label">Structural Survey <span class="note">(bouwkundige keuring — recommended for pre-1980 properties)</span></span>
+        <span class="amount">€300</span>
+      </div>
+      <div class="cost-row">
+        <span class="label">Bank Guarantee <span class="note">(bankgarantie — ~1% of the 10% deposit; avoids tying up cash at signing)</span></span>
+        <span class="amount" id="c-bank-guarantee">—</span>
+      </div>
+
+      <div class="cost-section-label">Mortgage</div>
+      <div class="cost-row">
+        <span class="label">Notary — Mortgage Deed <span class="note">(notaris hypotheekakte — separate deed registering the mortgage lien)</span></span>
+        <span class="amount">€750</span>
+      </div>
+      <div class="cost-row">
+        <span class="label">Property Appraisal <span class="note">(taxatierapport — independent valuation; required by all mortgage lenders)</span></span>
+        <span class="amount">€625</span>
+      </div>
+      <div class="cost-row">
+        <span class="label">Mortgage Advisor <span class="note">(hypotheekadviseur — fee for arranging and advising on the mortgage)</span></span>
+        <span class="amount">€2,275</span>
+      </div>
+
+      <div class="cost-row total"><span class="label">Total Buying Costs</span><span class="amount" id="c-total-buying">—</span></div>
+
+      <div class="cost-section-label">Selling Costs</div>
+      <div class="cost-row">
+        <span class="label">Seller's Agent <span class="note">(verkoopmakelaar — 1.5% + 21% VAT ≈ 1.815% of future sale price)</span></span>
+        <span class="amount" id="c-selling">—</span>
+      </div>
+      <div class="cost-row">
+        <span class="label">Capital Gains Tax <span class="note">(not levied on primary residences in the Netherlands)</span></span>
+        <span class="amount">€0</span>
+      </div>
+    </div>
+    <div class="costs-card monthly-card">
+      <div class="costs-title">Monthly Costs</div>
+      <div class="col-headers">
+        <span></span>
+        <span>Mo. 1</span><span>Yr. 1</span><span>Mo. 30</span><span>Yr. 30</span>
+      </div>
+
+      <div class="cost-section-label">Mortgage</div>
+      <div class="cost-row">
+        <span class="label">Gross Mortgage <span class="note">(annuity PMT — fixed; same every month)</span></span>
+        <span class="amount" id="c-pmt">—</span>
+        <span class="amount" id="c-pmt-y1">—</span>
+        <span class="amount" id="c-pmt-m30">—</span>
+        <span class="amount" id="c-pmt-y30">—</span>
+      </div>
+      <div class="cost-row">
+        <span class="label">Interest Deduction <span class="note">(hypotheekrenteaftrek — shrinks as balance amortises)</span></span>
+        <span class="amount" id="c-deduction">—</span>
+        <span class="amount" id="c-deduction-y1">—</span>
+        <span class="amount" id="c-deduction-m30">—</span>
+        <span class="amount" id="c-deduction-y30">—</span>
+      </div>
+      <div class="cost-row total">
+        <span class="label">Net Mortgage</span>
+        <span class="amount" id="c-net-mortgage">—</span>
+        <span class="amount" id="c-net-mortgage-y1">—</span>
+        <span class="amount" id="c-net-mortgage-m30">—</span>
+        <span class="amount" id="c-net-mortgage-y30">—</span>
+      </div>
+
+      <div class="cost-section-label">Running Costs</div>
+      <div class="cost-row">
+        <span class="label">Erfpacht <span class="note">(ground lease canon — ~80% of Amsterdam apartments)</span></span>
+        <span class="amount" id="c-erfpacht">—</span>
+        <span class="amount" id="c-erfpacht-y1">—</span>
+        <span class="amount" id="c-erfpacht-m30">—</span>
+        <span class="amount" id="c-erfpacht-y30">—</span>
+      </div>
+      <div class="cost-row">
+        <span class="label">VvE <span class="note">(owners' association service charge — mandatory for apartments)</span></span>
+        <span class="amount" id="c-vve">—</span>
+        <span class="amount" id="c-vve-y1">—</span>
+        <span class="amount" id="c-vve-m30">—</span>
+        <span class="amount" id="c-vve-y30">—</span>
+      </div>
+      <div class="cost-row">
+        <span class="label">Property Tax <span class="note">(OZB — 0.0428% × WOZ / 12; scales with appreciation)</span></span>
+        <span class="amount" id="c-ozb">—</span>
+        <span class="amount" id="c-ozb-y1">—</span>
+        <span class="amount" id="c-ozb-m30">—</span>
+        <span class="amount" id="c-ozb-y30">—</span>
+      </div>
+      <div class="cost-row">
+        <span class="label">Sewage Levy <span class="note">(rioolheffing — flat per property)</span></span>
+        <span class="amount">€19</span><span class="amount">€228</span>
+        <span class="amount" id="c-sewage-m30">—</span><span class="amount" id="c-sewage-y30">—</span>
+      </div>
+      <div class="cost-row">
+        <span class="label">Water Board — Property <span class="note">(waterschapsbelasting gebouwd — proportional to WOZ; buildings burden water infrastructure)</span></span>
+        <span class="amount">€23</span><span class="amount">€276</span><span class="amount">€23</span><span class="amount">€276</span>
+      </div>
+      <div class="cost-row">
+        <span class="label">Home Insurance <span class="note">(opstalverzekering — buildings insurance)</span></span>
+        <span class="amount">€30</span><span class="amount">€360</span>
+        <span class="amount" id="c-insurance-m30">—</span><span class="amount" id="c-insurance-y30">—</span>
+      </div>
+      <div class="cost-row">
+        <span class="label">Maintenance <span class="note">(interior upkeep — 0.2% of home value / yr; scales with appreciation)</span></span>
+        <span class="amount" id="c-maintenance">—</span>
+        <span class="amount" id="c-maintenance-y1">—</span>
+        <span class="amount" id="c-maintenance-m30">—</span>
+        <span class="amount" id="c-maintenance-y30">—</span>
+      </div>
+      <div class="cost-row">
+        <span class="label">Waste Collection <span class="resident-badge">resident</span><span class="note"> (afvalstoffenheffing — flat per household)</span></span>
+        <span class="amount">€33</span><span class="amount">€396</span>
+        <span class="amount" id="c-waste-m30">—</span><span class="amount" id="c-waste-y30">—</span>
+      </div>
+      <div class="cost-row">
+        <span class="label">Water Board — Residents <span class="resident-badge">resident</span><span class="note"> (waterschapsbelasting ingezetenenomslag — for dikes &amp; pumping stations; flat per person)</span></span>
+        <span class="amount">€7</span><span class="amount">€84</span>
+        <span class="amount" id="c-wbr-m30">—</span><span class="amount" id="c-wbr-y30">—</span>
+      </div>
+      <div class="cost-row">
+        <span class="label">Utilities <span class="resident-badge">resident</span><span class="note"> (electricity, gas &amp; water ~€14/mo)</span></span>
+        <span class="amount" id="c-utilities-owner">—</span>
+        <span class="amount" id="c-utilities-owner-y1">—</span>
+        <span class="amount" id="c-utilities-owner-m30">—</span>
+        <span class="amount" id="c-utilities-owner-y30">—</span>
+      </div>
+      <div class="cost-row">
+        <span class="label">Eigenwoningforfait tax <span class="note">(deemed rental value — 0.35% × WOZ × tax rate / 12; scales with appreciation)</span></span>
+        <span class="amount" id="c-ewf">—</span>
+        <span class="amount" id="c-ewf-y1">—</span>
+        <span class="amount" id="c-ewf-m30">—</span>
+        <span class="amount" id="c-ewf-y30">—</span>
+      </div>
+      <div class="cost-row total">
+        <span class="label">Total Running Costs</span>
+        <span class="amount" id="c-total-running">—</span>
+        <span class="amount" id="c-total-running-y1">—</span>
+        <span class="amount" id="c-total-running-m30">—</span>
+        <span class="amount" id="c-total-running-y30">—</span>
+      </div>
+      <div class="cost-row total">
+        <span class="label">Total Net Monthly (Owner)</span>
+        <span class="amount" id="c-total-monthly">—</span>
+        <span class="amount" id="c-total-monthly-y1">—</span>
+        <span class="amount" id="c-total-monthly-m30">—</span>
+        <span class="amount" id="c-total-monthly-y30">—</span>
+      </div>
+
+      <div class="cost-section-label">Rent Equivalent</div>
+      <div class="cost-row">
+        <span class="label">Comparable Rent <span class="note">(price ÷ price-to-rent ratio × 12; increases by rent_increase % / yr)</span></span>
+        <span class="amount" id="c-rent">—</span>
+        <span class="amount" id="c-rent-y1">—</span>
+        <span class="amount" id="c-rent-m30">—</span>
+        <span class="amount" id="c-rent-y30">—</span>
+      </div>
+      <div class="cost-row">
+        <span class="label">Waste Collection <span class="resident-badge">resident</span><span class="note"> (afvalstoffenheffing)</span></span>
+        <span class="amount">€33</span><span class="amount">€396</span>
+        <span class="amount" id="c-waste-renter-m30">—</span><span class="amount" id="c-waste-renter-y30">—</span>
+      </div>
+      <div class="cost-row">
+        <span class="label">Water Board — Residents <span class="resident-badge">resident</span><span class="note"> (waterschapsbelasting ingezetenenomslag)</span></span>
+        <span class="amount">€7</span><span class="amount">€84</span>
+        <span class="amount" id="c-wbr-renter-m30">—</span><span class="amount" id="c-wbr-renter-y30">—</span>
+      </div>
+      <div class="cost-row">
+        <span class="label">Utilities <span class="resident-badge">resident</span><span class="note"> (electricity, gas &amp; water)</span></span>
+        <span class="amount" id="c-utilities-renter">—</span>
+        <span class="amount" id="c-utilities-renter-y1">—</span>
+        <span class="amount" id="c-utilities-renter-m30">—</span>
+        <span class="amount" id="c-utilities-renter-y30">—</span>
+      </div>
+      <div class="cost-row total">
+        <span class="label">Total Monthly (Renter)</span>
+        <span class="amount" id="c-total-monthly-renter">—</span>
+        <span class="amount" id="c-total-monthly-renter-y1">—</span>
+        <span class="amount" id="c-total-monthly-renter-m30">—</span>
+        <span class="amount" id="c-total-monthly-renter-y30">—</span>
+      </div>
+    </div>
+  </div>
+
+  <!-- Charts -->
+  <div id="charts-grid">
+    <div class="chart-card wide">
+      <div class="chart-title">Net Wealth Over 30 Years — Buy vs. Rent</div>
+      <canvas id="chart1"></canvas>
+    </div>
+    <div class="chart-card">
+      <div class="chart-title">Best Use of Capital Over 30 Years</div>
+      <canvas id="chart2"></canvas>
+    </div>
+    <div class="chart-card">
+      <div class="chart-title">Monthly Cost — Owner vs. Renter</div>
+      <canvas id="chart3"></canvas>
+    </div>
+  </div>
+
+  <!-- Tabs -->
+  <div id="tab-bar">
+    <button class="tab-btn active" data-tab="homeowner">Homeowner Table</button>
+    <button class="tab-btn" data-tab="renter">Renter Table</button>
+    <button class="tab-btn" data-tab="scenariob">Scenario B</button>
+    <button class="tab-btn" data-tab="sensitivity">Sensitivity</button>
+  </div>
+
+  <div id="tab-homeowner" class="tab-panel active">
+    <table id="tbl-homeowner">
+      <thead><tr>
+        <th>Yr</th><th>Home Value</th><th>Mortgage Bal.</th><th>Equity</th>
+        <th>Interest</th><th>Tax Ded.</th><th>Principal</th>
+        <th>Running+Maint</th><th>Cash Burned</th><th>Net Wealth</th>
+      </tr></thead>
+      <tbody></tbody>
+    </table>
+  </div>
+
+  <div id="tab-renter" class="tab-panel">
+    <table id="tbl-renter">
+      <thead><tr>
+        <th>Yr</th><th>Monthly Rent</th><th>Yearly Rent</th><th>Rent Paid (Cum.)</th>
+        <th>Stock Portfolio</th><th>Net Wealth</th><th>Surplus to Renter</th>
+      </tr></thead>
+      <tbody></tbody>
+    </table>
+  </div>
+
+  <div id="tab-scenariob" class="tab-panel">
+    <table id="tbl-scenariob">
+      <thead><tr>
+        <th>Yr</th><th>Cash Buyer</th><th>Leveraged Buyer + Stocks</th><th>Pure Investor</th>
+      </tr></thead>
+      <tbody></tbody>
+    </table>
+  </div>
+
+  <div id="tab-sensitivity" class="tab-panel">
+    <div class="sensitivity-grid" id="sensitivity-content">
+      <div><h4>Appreciation Rate</h4><div id="sens-appr"></div></div>
+      <div><h4>Stock Market Return</h4><div id="sens-stock"></div></div>
+      <div><h4>Interest Rate</h4><div id="sens-rate"></div></div>
+    </div>
+  </div>
+
+</main>
+
+<script>
+'use strict';
+
+// ═══════════════════════════════════════════════════════
+// STATE
+// ═══════════════════════════════════════════════════════
+const S = {
+  purchase_price:    550000,
+  ltv_pct:          100,        // loan-to-value %; mortgage_amount is derived
+  under_35_first:   false,
+  new_build:        false,
+  interest_rate:    0.04,
+  mortgage_term:    30,
+  fixed_rate_period:10,
+  woz_value:        700000,
+  tax_rate:         0.375,
+  buyers_agent:     true,
+  bank_guarantee:   true,
+  appreciation:     0.04,
+  price_to_rent:    18,
+  rent_increase:    0.03,
+  stock_return:     0.10,
+  inflation:        0.025,
+  maintenance_pct:  0.002,
+  erfpacht:         200,
+  vve:              250,
+  energy:           150,
+  // mortgage_amount and monthly_running_base are derived, not stored
+  get mortgage_amount()      { return this.purchase_price * this.ltv_pct / 100; },
+  get monthly_running_base() { return this.erfpacht + this.vve + 150 + 30; },
+};
+
+// ═══════════════════════════════════════════════════════
+// CALCULATION ENGINE  (mirrors src/calculations.py exactly)
+// ═══════════════════════════════════════════════════════
+
+function pmt(ratePerPeriod, nPeriods, principal) {
+  if (ratePerPeriod === 0) return principal / nPeriods;
+  return principal * ratePerPeriod / (1 - Math.pow(1 + ratePerPeriod, -nPeriods));
+}
+
+function mortgageBalance(mortgageAmount, rate, termYears, elapsedYears, pmtVal) {
+  if (elapsedYears >= termYears) return 0;
+  const r = rate / 12;
+  const nRemaining = (termYears - elapsedYears) * 12;
+  return pmtVal * (1 - Math.pow(1 + r, -nRemaining)) / r;
+}
+
+function calcBuyingCosts(s) {
+  let transfer_tax;
+  if (s.new_build) {
+    transfer_tax = 0;
+  } else if (s.under_35_first && s.purchase_price <= 555000) {
+    transfer_tax = 0;
+  } else {
+    transfer_tax = s.purchase_price * 0.02;
+  }
+  const structural_survey  = 300;
+  const buyers_agent_cost  = s.buyers_agent ? s.purchase_price * 0.015 * 1.21 : 0;
+  const subtotal_property  = transfer_tax + structural_survey + buyers_agent_cost;
+
+  const notary_deed        = 1250;
+  const notary_mortgage    = 750;
+  const kadaster           = 135;
+  const appraisal          = 625;
+  const mortgage_advisor   = 2275;
+  const bank_guarantee_fee = s.bank_guarantee ? s.purchase_price * 0.10 * 0.01 : 0;
+  const subtotal_txn       = notary_deed + notary_mortgage + kadaster + appraisal + mortgage_advisor + bank_guarantee_fee;
+
+  const total = subtotal_property + subtotal_txn;
+  return {
+    transfer_tax, structural_survey, buyers_agent_cost, subtotal_property,
+    notary_deed, notary_mortgage, kadaster, appraisal, mortgage_advisor, bank_guarantee_fee,
+    subtotal_txn, total_buying_costs: total,
+    buying_costs_pct: total / s.purchase_price,
+    own_funds_required: total + Math.max(s.purchase_price - s.mortgage_amount, 0),
+  };
+}
+
+function calcMonthlyCosts(s) {
+  const r         = s.interest_rate / 12;
+  const n         = s.mortgage_term * 12;
+  const pmtVal    = pmt(r, n, s.mortgage_amount);
+  const interest1 = s.mortgage_amount * s.interest_rate / 12;
+  const deduction = -interest1 * s.tax_rate;
+  const net_mtg   = pmtVal + deduction;
+
+  const ewf       = s.woz_value * 0.0035 / 12;
+  const ewf_tax   = ewf * s.tax_rate;
+  const ozb       = s.woz_value * 0.000428 / 12;
+  const shared_costs  = 33 + 7 + s.energy;  // waste collection + water board residents + utilities
+  const maintenance   = s.maintenance_pct * s.purchase_price / 12;
+  const running       = s.erfpacht + s.vve + ozb + 19 + 23 + 30 + shared_costs + maintenance + ewf_tax;
+  const total         = net_mtg + running;
+  return {
+    mortgage_payment: pmtVal, mortgage_interest_yr1: interest1,
+    mortgage_interest_deduction: deduction, net_mortgage_cost_yr1: net_mtg,
+    eigenwoningforfait: ewf, eigenwoningforfait_tax_impact: ewf_tax,
+    ozb, shared_costs, maintenance,
+    total_running_costs: running, total_monthly_yr1: total, total_annual_yr1: total * 12,
+  };
+}
+
+function calcSellingCosts(s) {
+  const sellers_agent = s.purchase_price * 0.015 * 1.21;
+  const pct = sellers_agent / s.purchase_price;
+  return { sellers_agent, total_selling_costs: sellers_agent, selling_costs_pct: pct };
+}
+
+function calcHomeownerTable(s, bc, sc) {
+  const r      = s.interest_rate / 12;
+  const n      = s.mortgage_term * 12;
+  const pmtVal = pmt(r, n, s.mortgage_amount);
+  const sc_pct = sc.selling_costs_pct;
+  const rows   = [];
+
+  for (let yr = 0; yr <= s.mortgage_term; yr++) {
+    const row = { year: yr };
+    if (yr === 0) {
+      row.home_value        = s.purchase_price;
+      row.mortgage_balance  = s.mortgage_amount;
+      row.home_equity       = 0;
+      row.interest_pretax   = 0;
+      row.tax_deduction     = 0;
+      row.principal_repaid  = 0;
+      row.running_maintenance = 0;
+      row.owner_yearly_cost = 0;
+      row.cash_burned       = bc.total_buying_costs;
+    } else {
+      const prev = rows[yr - 1];
+      row.home_value        = prev.home_value * (1 + s.appreciation);
+      row.mortgage_balance  = mortgageBalance(s.mortgage_amount, s.interest_rate, s.mortgage_term, yr, pmtVal);
+      row.home_equity       = row.home_value - row.mortgage_balance;
+      row.interest_pretax   = prev.mortgage_balance * s.interest_rate;
+      row.tax_deduction     = -row.interest_pretax * s.tax_rate;
+      row.principal_repaid  = prev.mortgage_balance - row.mortgage_balance;
+      row.running_maintenance =
+        12 * s.monthly_running_base * Math.pow(1 + s.appreciation, yr - 1)
+        + prev.home_value * s.maintenance_pct;
+      row.owner_yearly_cost =
+        row.interest_pretax + row.tax_deduction + row.principal_repaid + row.running_maintenance;
+      row.cash_burned       = prev.cash_burned + row.owner_yearly_cost;
+    }
+    row.owner_monthly_cost = row.owner_yearly_cost / 12;
+    row.net_wealth = row.home_equity - row.home_value * sc_pct - row.cash_burned;
+    rows.push(row);
+  }
+  return rows;
+}
+
+function calcRenterTable(s, bc, ht) {
+  const base_rent = s.purchase_price / (s.price_to_rent * 12);
+  const rows = [];
+
+  for (let yr = 0; yr <= s.mortgage_term; yr++) {
+    const row = { year: yr };
+    row.monthly_rent = base_rent * Math.pow(1 + s.rent_increase, Math.max(yr - 1, 0));
+
+    if (yr === 0) {
+      row.renter_yearly_cost    = 0;
+      row.rent_paid_cumulative  = 0;
+      row.stock_portfolio       = bc.total_buying_costs;
+    } else {
+      const prev    = rows[yr - 1];
+      const yearly  = 12 * base_rent * Math.pow(1 + s.rent_increase, yr - 1);
+      const surplus = ht[yr].owner_yearly_cost - yearly;
+      row.renter_yearly_cost   = yearly;
+      row.rent_paid_cumulative = prev.rent_paid_cumulative + yearly;
+      row.stock_portfolio      =
+        prev.stock_portfolio * (1 + s.stock_return)
+        + Math.max(0, surplus) * (1 + s.stock_return / 2);
+    }
+    row.surplus_to_renter = ht[yr].owner_yearly_cost - row.renter_yearly_cost;
+    row.net_wealth        = row.stock_portfolio - row.rent_paid_cumulative;
+    rows.push(row);
+  }
+  return rows;
+}
+
+function calcBreakeven(ht, rt) {
+  for (let n = 1; n < ht.length; n++) {
+    if (ht[n].net_wealth > rt[n].net_wealth) {
+      const prevGap  = rt[n-1].net_wealth - ht[n-1].net_wealth;
+      const currGain = (ht[n].net_wealth - ht[n-1].net_wealth) - (rt[n].net_wealth - rt[n-1].net_wealth);
+      if (currGain === 0) return (n - 1) * 12;
+      return Math.round((n - 1) * 12 + (prevGap / currGain) * 12);
+    }
+  }
+  return null;
+}
+
+function calcScenarioB(s, bc, sc, ht, rt) {
+  const r      = s.interest_rate / 12;
+  const n      = s.mortgage_term * 12;
+  const pmtVal = pmt(r, n, s.mortgage_amount);
+  const sc_pct = sc.selling_costs_pct;
+  const extra0 = s.purchase_price - bc.total_buying_costs;
+  const rows   = [];
+
+  for (let yr = 0; yr <= s.mortgage_term; yr++) {
+    const row  = { year: yr };
+    const hrow = ht[yr];
+    if (yr === 0) {
+      row.cash_buyer      = s.purchase_price * (1 - sc_pct);
+      row.leveraged_buyer = hrow.net_wealth + extra0;
+      row.pure_investor   = s.purchase_price;
+    } else {
+      const prev      = rows[yr - 1];
+      const prev_h    = ht[yr - 1];
+      const home_net  = hrow.home_value * (1 - sc_pct);
+      const invested  = prev.cash_buyer - prev_h.home_value * (1 - sc_pct);
+      row.cash_buyer  = home_net + invested * (1 + s.stock_return) + 12 * pmtVal * (1 + s.stock_return / 2);
+      row.leveraged_buyer = hrow.net_wealth + extra0 * Math.pow(1 + s.stock_return, yr);
+      row.pure_investor   = s.purchase_price * Math.pow(1 + s.stock_return, yr) - rt[yr].rent_paid_cumulative;
+    }
+    rows.push(row);
+  }
+  return rows;
+}
+
+function runAll(override) {
+  const s  = override || S;
+  const bc = calcBuyingCosts(s);
+  const mc = calcMonthlyCosts(s);
+  const sc = calcSellingCosts(s);
+  const ht = calcHomeownerTable(s, bc, sc);
+  const rt = calcRenterTable(s, bc, ht);
+  const be = calcBreakeven(ht, rt);
+  const sb = calcScenarioB(s, bc, sc, ht, rt);
+  return { bc, mc, sc, ht, rt, sb, breakeven: be };
+}
+
+// ═══════════════════════════════════════════════════════
+// FORMATTERS
+// ═══════════════════════════════════════════════════════
+function fmtEur(v) {
+  if (v == null || isNaN(v)) return '—';
+  const neg = v < 0;
+  const abs = Math.abs(v);
+  const s   = '€' + abs.toLocaleString('nl-NL', { maximumFractionDigits: 0 });
+  return neg ? `(${s})` : s;
+}
+function fmtEurShort(v) {
+  if (v == null || isNaN(v)) return '—';
+  const neg = v < 0; const abs = Math.abs(v);
+  const sign = neg ? '-' : '';
+  if (abs >= 1e6)  return `${sign}€${(abs/1e6).toFixed(1)}M`;
+  if (abs >= 1e3)  return `${sign}€${(abs/1e3).toFixed(0)}k`;
+  return `${sign}€${abs.toFixed(0)}`;
+}
+function fmtPct(v) { return (v * 100).toFixed(1) + '%'; }
+function cls(v) { return v >= 0 ? 'pos' : 'neg'; }
+
+// ═══════════════════════════════════════════════════════
+// CHARTS
+// ═══════════════════════════════════════════════════════
+const YEARS31 = Array.from({ length: 31 }, (_, i) => i);
+const YEARS30 = Array.from({ length: 30 }, (_, i) => i + 1);
+
+const breakevenPlugin = {
+  id: 'bePlugin',
+  afterDraw(chart) {
+    const be = chart._beMonths;
+    if (be == null) return;
+    const beYear = be / 12;
+    const { ctx, scales, chartArea } = chart;
+    const x = scales.x.getPixelForValue(beYear);
+    ctx.save();
+    ctx.strokeStyle = '#375623';
+    ctx.lineWidth = 1.5;
+    ctx.setLineDash([5, 4]);
+    ctx.beginPath();
+    ctx.moveTo(x, chartArea.top);
+    ctx.lineTo(x, chartArea.bottom);
+    ctx.stroke();
+    ctx.setLineDash([]);
+    ctx.fillStyle = '#375623';
+    ctx.font = 'bold 11px system-ui';
+    const label = `Breakeven: ${be} mo`;
+    const tw = ctx.measureText(label).width;
+    const lx = x + 5 + tw > chartArea.right ? x - tw - 8 : x + 5;
+    ctx.fillText(label, lx, chartArea.top + 14);
+    ctx.restore();
+  }
+};
+Chart.register(breakevenPlugin);
+
+const commonOpts = {
+  animation: false,
+  responsive: true,
+  maintainAspectRatio: true,
+  plugins: {
+    legend: { position: 'top', labels: { usePointStyle: true, boxWidth: 8, font: { size: 11 } } },
+    tooltip: { callbacks: { label: ctx => `${ctx.dataset.label}: ${fmtEur(ctx.parsed.y)}` } }
+  },
+  scales: {
+    x: { title: { display: true, text: 'Year', font: { size: 11 } }, ticks: { maxTicksLimit: 11 } },
+    y: { title: { display: true, text: '€', font: { size: 11 } },
+         ticks: { callback: v => fmtEurShort(v), font: { size: 10 } } }
+  }
+};
+
+const chart1 = new Chart(document.getElementById('chart1'), {
+  type: 'line',
+  data: {
+    labels: YEARS31,
+    datasets: [
+      { label: 'Net Wealth — Buy',  data: [], borderColor: '#1F4E79', backgroundColor: 'rgba(31,78,121,.07)',
+        borderWidth: 2.5, pointRadius: 0, fill: true, tension: .1 },
+      { label: 'Net Wealth — Rent', data: [], borderColor: '#C55A11', backgroundColor: 'transparent',
+        borderWidth: 2.5, pointRadius: 0, fill: false, tension: .1 },
+    ]
+  },
+  options: { ...commonOpts, aspectRatio: 2.8 }
+});
+
+const chart2 = new Chart(document.getElementById('chart2'), {
+  type: 'line',
+  data: {
+    labels: YEARS31,
+    datasets: [
+      { label: 'Leveraged Buyer + Stocks', data: [], borderColor: '#1F4E79', borderWidth: 2.5, pointRadius: 0, tension: .1 },
+      { label: 'Pure Investor (Rent+Invest All)', data: [], borderColor: '#C55A11', borderWidth: 2.5, pointRadius: 0, tension: .1 },
+      { label: 'Cash Buyer', data: [], borderColor: '#375623', borderWidth: 2.5, pointRadius: 0, tension: .1 },
+    ]
+  },
+  options: { ...commonOpts, aspectRatio: 2.2 }
+});
+
+const chart3 = new Chart(document.getElementById('chart3'), {
+  type: 'line',
+  data: {
+    labels: YEARS30,
+    datasets: [
+      { label: 'Owner Monthly Cost',  data: [], borderColor: '#1F4E79', borderWidth: 2, pointRadius: 0, tension: .1 },
+      { label: 'Renter Monthly Cost', data: [], borderColor: '#C55A11', borderWidth: 2, pointRadius: 0, tension: .1 },
+    ]
+  },
+  options: {
+    ...commonOpts, aspectRatio: 2.2,
+    plugins: { ...commonOpts.plugins,
+      tooltip: { callbacks: { label: ctx => `${ctx.dataset.label}: ${fmtEur(ctx.parsed.y)}/mo` } }
+    }
+  }
+});
+
+// ═══════════════════════════════════════════════════════
+// RENDER
+// ═══════════════════════════════════════════════════════
+function setText(id, v) { document.getElementById(id).textContent = v; }
+function setHtml(id, v) { document.getElementById(id).innerHTML  = v; }
+
+function renderSummary(bc, mc, sc, ht, rt, be) {
+  setText('m-buying-costs',     fmtEur(bc.total_buying_costs));
+  setText('m-buying-costs-pct', fmtPct(bc.buying_costs_pct) + ' of price');
+  setText('m-monthly',          fmtEur(mc.total_monthly_yr1) + '/mo');
+  setText('m-monthly-rent',     'vs rent ' + fmtEur(S.purchase_price / (S.price_to_rent * 12)) + '/mo');
+  setText('m-breakeven', be != null
+    ? `${be} mo (${Math.floor(be/12)}y ${be%12}m)`
+    : 'No crossover');
+  const buy30  = ht[30].net_wealth;
+  const rent30 = rt[30].net_wealth;
+  const buyEl  = document.getElementById('m-buy-yr30');
+  buyEl.textContent = fmtEur(buy30);
+  buyEl.className   = 'metric-value ' + cls(buy30);
+  setText('m-rent-yr30', 'Rent: ' + fmtEur(rent30));
+}
+
+function renderCosts(bc, mc, sc, ht, rt) {
+  // One-time buying costs
+  setText('c-transfer-tax',   fmtEur(bc.transfer_tax));
+  setText('c-buyers-agent',   bc.buyers_agent_cost > 0 ? fmtEur(bc.buyers_agent_cost) : '—');
+  setText('c-bank-guarantee', bc.bank_guarantee_fee > 0 ? fmtEur(bc.bank_guarantee_fee) : '—');
+  setText('c-total-buying',   fmtEur(bc.total_buying_costs));
+  setText('c-selling',        fmtEur(sc.sellers_agent) + ' (' + fmtPct(sc.selling_costs_pct) + ')');
+
+  // Year 30 derived values
+  const lastIdx    = ht.length - 1;
+  const inf30      = Math.pow(1 + S.inflation, lastIdx - 1);  // 29 years of inflation
+  const woz30      = S.woz_value * Math.pow(1 + S.appreciation, lastIdx);
+  const ozb_m30    = woz30 * 0.000428 / 12;
+  const ewf_tax_m30 = woz30 * 0.0035 * S.tax_rate / 12;
+
+  // Inflation-adjusted year 30 values
+  const vve_m30       = S.vve * inf30;
+  const sewage_m30    = 19 * inf30;
+  const insurance_m30 = 30 * inf30;
+  const waste_m30     = 33 * inf30;
+  const wbr_m30       = 7 * inf30;
+  const utilities_m30 = S.energy * inf30;
+  const shared_m30    = waste_m30 + wbr_m30 + utilities_m30;
+
+  // Maintenance scales with appreciation
+  const maintenance_m30 = S.maintenance_pct * ht[lastIdx].home_value / 12;
+
+  const pmt      = mc.mortgage_payment;
+  const int_m30  = ht[lastIdx].interest_pretax / 12;
+  const ded_m30  = -int_m30 * S.tax_rate;
+  const ded_y30  = ht[lastIdx].tax_deduction;  // already negative annual value
+  const net_m30  = pmt + ded_m30;
+  const net_y30  = pmt * 12 + ded_y30;
+
+  const running_m30 = S.erfpacht + vve_m30 + ozb_m30 + sewage_m30 + 23 + insurance_m30
+                    + shared_m30 + maintenance_m30 + ewf_tax_m30;
+  const total_m30   = net_m30 + running_m30;
+
+  const rent_m30   = rt[lastIdx].monthly_rent;
+  const renter_m30 = rent_m30 + shared_m30;
+
+  function set4(base, m1, y1, m30, y30) {
+    setText(base,        fmtEur(m1));
+    setText(base+'-y1',  fmtEur(y1));
+    setText(base+'-m30', fmtEur(m30));
+    setText(base+'-y30', fmtEur(y30));
+  }
+  function set2(id_m30, id_y30, m30) {
+    setText(id_m30, fmtEur(m30));
+    setText(id_y30, fmtEur(m30 * 12));
+  }
+
+  // Mortgage
+  set4('c-pmt',         pmt,                            pmt*12,                            pmt,            pmt*12);
+  set4('c-deduction',   mc.mortgage_interest_deduction, mc.mortgage_interest_deduction*12, ded_m30,        ded_y30);
+  set4('c-net-mortgage',mc.net_mortgage_cost_yr1,       mc.net_mortgage_cost_yr1*12,       net_m30,        net_y30);
+
+  // Running costs
+  set4('c-erfpacht',       S.erfpacht,                      S.erfpacht*12,                      S.erfpacht,       S.erfpacht*12);
+  set4('c-vve',            S.vve,                           S.vve*12,                           vve_m30,          vve_m30*12);
+  set4('c-ozb',            mc.ozb,                          mc.ozb*12,                          ozb_m30,          ozb_m30*12);
+  set2('c-sewage-m30',     'c-sewage-y30',                  sewage_m30);
+  set2('c-insurance-m30',  'c-insurance-y30',               insurance_m30);
+  set4('c-maintenance',    mc.maintenance,                  mc.maintenance*12,                  maintenance_m30,  maintenance_m30*12);
+  set2('c-waste-m30',      'c-waste-y30',                   waste_m30);
+  set2('c-wbr-m30',        'c-wbr-y30',                     wbr_m30);
+  set4('c-utilities-owner',S.energy,                        S.energy*12,                        utilities_m30,    utilities_m30*12);
+  set4('c-ewf',            mc.eigenwoningforfait_tax_impact,mc.eigenwoningforfait_tax_impact*12, ewf_tax_m30,      ewf_tax_m30*12);
+  set4('c-total-running',  mc.total_running_costs,          mc.total_running_costs*12,          running_m30,      running_m30*12);
+  set4('c-total-monthly',  mc.total_monthly_yr1,            mc.total_monthly_yr1*12,            total_m30,        total_m30*12);
+
+  // Rent equivalent
+  const rent_m1    = S.purchase_price / (S.price_to_rent * 12);
+  const renter_m1  = rent_m1 + mc.shared_costs;
+  set4('c-rent',               rent_m1,    rent_m1*12,    rent_m30,    rent_m30*12);
+  set2('c-waste-renter-m30',   'c-waste-renter-y30',  waste_m30);
+  set2('c-wbr-renter-m30',     'c-wbr-renter-y30',    wbr_m30);
+  set4('c-utilities-renter',   S.energy,   S.energy*12,   utilities_m30, utilities_m30*12);
+  set4('c-total-monthly-renter', renter_m1, renter_m1*12, renter_m30,  renter_m30*12);
+}
+
+function renderCharts(ht, rt, sb, be) {
+  chart1.data.datasets[0].data = ht.map(r => r.net_wealth);
+  chart1.data.datasets[1].data = rt.map(r => r.net_wealth);
+  chart1._beMonths = be;
+  chart1.update('none');
+
+  chart2.data.datasets[0].data = sb.map(r => r.leveraged_buyer);
+  chart2.data.datasets[1].data = sb.map(r => r.pure_investor);
+  chart2.data.datasets[2].data = sb.map(r => r.cash_buyer);
+  chart2.update('none');
+
+  chart3.data.datasets[0].data = ht.slice(1).map(r => r.owner_monthly_cost);
+  chart3.data.datasets[1].data = rt.slice(1).map(r => r.monthly_rent);
+  chart3.update('none');
+}
+
+function renderTable(tableId, rows, columns) {
+  const tbody = document.querySelector(`#${tableId} tbody`);
+  tbody.innerHTML = rows.map(r => {
+    const cells = columns.map(col => {
+      const v = r[col.key];
+      const fmt = col.fmt ? col.fmt(v) : fmtEur(v);
+      const c   = col.color ? cls(v) : '';
+      return `<td class="${c}">${fmt}</td>`;
+    });
+    return `<tr>${cells.join('')}</tr>`;
+  }).join('');
+}
+
+const homeownerCols = [
+  { key: 'year',             fmt: v => v, color: false },
+  { key: 'home_value',       color: false },
+  { key: 'mortgage_balance', color: false },
+  { key: 'home_equity',      color: false },
+  { key: 'interest_pretax',  color: false },
+  { key: 'tax_deduction',    color: true  },
+  { key: 'principal_repaid', color: false },
+  { key: 'running_maintenance', color: false },
+  { key: 'cash_burned',      color: false },
+  { key: 'net_wealth',       color: true  },
+];
+const renterCols = [
+  { key: 'year',                fmt: v => v, color: false },
+  { key: 'monthly_rent',        fmt: v => fmtEur(v) + '/mo', color: false },
+  { key: 'renter_yearly_cost',  color: false },
+  { key: 'rent_paid_cumulative', color: false },
+  { key: 'stock_portfolio',     color: false },
+  { key: 'net_wealth',          color: true  },
+  { key: 'surplus_to_renter',   color: true  },
+];
+const scenarioBCols = [
+  { key: 'year',           fmt: v => v, color: false },
+  { key: 'cash_buyer',     color: true },
+  { key: 'leveraged_buyer',color: true },
+  { key: 'pure_investor',  color: true },
+];
+
+function renderSensitivity() {
+  // Appreciation
+  let apprRows = '';
+  [.02,.03,.04,.05,.06].forEach(a => {
+    const r = runAll({ ...S, appreciation: a });
+    const diff = r.ht[30].net_wealth - r.rt[30].net_wealth;
+    const cls  = diff > 0 ? 'cell-pos' : 'cell-neg';
+    const beStr = r.breakeven != null ? r.breakeven + ' mo' : 'None';
+    apprRows += `<tr><td>${fmtPct(a)}</td><td>${beStr}</td>
+      <td class="${cls}">${fmtEur(r.ht[30].net_wealth)}</td>
+      <td class="${cls}">${fmtEur(r.rt[30].net_wealth)}</td></tr>`;
+  });
+  document.getElementById('sens-appr').innerHTML =
+    `<table><thead><tr><th>Rate</th><th>Breakeven</th><th>Buy Yr30</th><th>Rent Yr30</th></tr></thead><tbody>${apprRows}</tbody></table>`;
+
+  // Stock return
+  let stockRows = '';
+  [.06,.08,.10,.12].forEach(sr => {
+    const r = runAll({ ...S, stock_return: sr });
+    const diff = r.ht[30].net_wealth - r.rt[30].net_wealth;
+    const cls  = diff > 0 ? 'cell-pos' : 'cell-neg';
+    const beStr = r.breakeven != null ? r.breakeven + ' mo' : 'None';
+    stockRows += `<tr><td>${fmtPct(sr)}</td><td>${beStr}</td>
+      <td class="${cls}">${fmtEur(r.ht[30].net_wealth)}</td>
+      <td class="${cls}">${fmtEur(r.rt[30].net_wealth)}</td></tr>`;
+  });
+  document.getElementById('sens-stock').innerHTML =
+    `<table><thead><tr><th>Return</th><th>Breakeven</th><th>Buy Yr30</th><th>Rent Yr30</th></tr></thead><tbody>${stockRows}</tbody></table>`;
+
+  // Interest rate
+  let rateRows = '';
+  [.030,.035,.040,.044,.050,.055].forEach(ir => {
+    const r = runAll({ ...S, interest_rate: ir });
+    const beStr = r.breakeven != null ? r.breakeven + ' mo' : 'None';
+    const hilite = Math.abs(ir - S.interest_rate) < 0.001 ? 'cell-hi' : '';
+    rateRows += `<tr class="${hilite}"><td>${fmtPct(ir)}</td>
+      <td>${fmtEur(r.mc.total_monthly_yr1)}/mo</td>
+      <td>${beStr}</td></tr>`;
+  });
+  document.getElementById('sens-rate').innerHTML =
+    `<table><thead><tr><th>Rate</th><th>Monthly Yr1</th><th>Breakeven</th></tr></thead><tbody>${rateRows}</tbody></table>`;
+}
+
+let activeTab = 'homeowner';
+
+function recalcAndRender() {
+  // Update derived mortgage display
+  document.getElementById('derived-mortgage').textContent = fmtEur(S.mortgage_amount);
+  const { bc, mc, sc, ht, rt, sb, breakeven } = runAll();
+  renderSummary(bc, mc, sc, ht, rt, breakeven);
+  renderCosts(bc, mc, sc, ht, rt);
+  renderCharts(ht, rt, sb, breakeven);
+  renderTable('tbl-homeowner', ht, homeownerCols);
+  renderTable('tbl-renter',    rt, renterCols);
+  renderTable('tbl-scenariob', sb, scenarioBCols);
+  if (activeTab === 'sensitivity') renderSensitivity();
+}
+
+// ═══════════════════════════════════════════════════════
+// INPUT WIRING
+// ═══════════════════════════════════════════════════════
+
+// Numeric params: key → { isPct (slider in %, stored as decimal), isInt }
+const numParams = [
+  { key: 'purchase_price', isPct: false, isInt: true  },
+  { key: 'woz_value',      isPct: false, isInt: true  },
+  { key: 'ltv_pct',        isPct: false, isInt: true  },
+  { key: 'interest_rate',  isPct: true,  isInt: false },
+  { key: 'mortgage_term',  isPct: false, isInt: true  },
+  { key: 'tax_rate',       isPct: true,  isInt: false },
+  { key: 'erfpacht',       isPct: false, isInt: true  },
+  { key: 'vve',            isPct: false, isInt: true  },
+  { key: 'energy',         isPct: false, isInt: true  },
+  { key: 'maintenance_pct',isPct: true,  isInt: false },
+  { key: 'appreciation',   isPct: true,  isInt: false },
+  { key: 'price_to_rent',  isPct: false, isInt: true  },
+  { key: 'rent_increase',  isPct: true,  isInt: false },
+  { key: 'stock_return',   isPct: true,  isInt: false },
+  { key: 'inflation',      isPct: true,  isInt: false },
+];
+
+numParams.forEach(({ key, isPct, isInt }) => {
+  const sl  = document.getElementById(`sl-${key}`);
+  const num = document.getElementById(`num-${key}`);
+  if (!sl || !num) return;
+
+  sl.addEventListener('input', () => {
+    const raw = parseFloat(sl.value);
+    S[key] = isPct ? raw / 100 : (isInt ? parseInt(sl.value) : raw);
+    num.value = isPct ? raw.toFixed(isPct && !isInt ? 2 : 0) : (isInt ? parseInt(sl.value) : raw);
+    recalcAndRender();
+  });
+
+  num.addEventListener('change', () => {
+    const raw = parseFloat(num.value);
+    if (isNaN(raw)) return;
+    S[key] = isPct ? raw / 100 : (isInt ? Math.round(raw) : raw);
+    sl.value = isPct ? raw : raw;
+    recalcAndRender();
+  });
+});
+
+// Checkboxes
+['under_35_first','new_build','buyers_agent','bank_guarantee'].forEach(key => {
+  const cb = document.getElementById(`cb-${key}`);
+  if (!cb) return;
+  cb.addEventListener('change', () => { S[key] = cb.checked; recalcAndRender(); });
+});
+
+// Tabs
+document.querySelectorAll('.tab-btn').forEach(btn => {
+  btn.addEventListener('click', () => {
+    activeTab = btn.dataset.tab;
+    document.querySelectorAll('.tab-btn').forEach(b => b.classList.toggle('active', b === btn));
+    document.querySelectorAll('.tab-panel').forEach(p => {
+      p.classList.toggle('active', p.id === `tab-${activeTab}`);
+    });
+    if (activeTab === 'sensitivity') renderSensitivity();
+  });
+});
+
+// ═══════════════════════════════════════════════════════
+// BOOT
+// ═══════════════════════════════════════════════════════
+recalcAndRender();
+</script>
+</body>
+</html>

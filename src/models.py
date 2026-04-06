@@ -12,7 +12,7 @@ class ReportInputs:
 
     # Mortgage
     mortgage_amount: float = 550_000
-    interest_rate: float = 0.0444       # 4.44%
+    interest_rate: float = 0.04         # 4.0%
     mortgage_term: int = 30
     fixed_rate_period: int = 10
 
@@ -32,8 +32,11 @@ class ReportInputs:
 
     # Ongoing costs
     maintenance_pct: float = 0.002      # 0.2% of value p.a.
-    erfpacht: float = 200               # €/mo
-    vve: float = 250                    # €/mo
+    erfpacht: float = 200               # €/mo  (Sheet 1 display)
+    vve: float = 250                    # €/mo  (Sheet 1 display)
+    # Sheet 2 uses a single running-costs base that can differ from Sheet 1 inputs.
+    # Excel Sheet 2 cell B18 = 750 (erfpacht + VvE + property tax + insurance).
+    monthly_running_base: float = 750   # €/mo  (used in 30-yr homeowner table)
 
 
 @dataclass

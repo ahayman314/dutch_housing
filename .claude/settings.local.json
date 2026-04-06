@@ -5,7 +5,11 @@
       "Bash(pytest tests/test_calculations.py -v)",
       "Bash(python housing_report.py --output report_default.pdf)",
       "Bash(python -c ':*)",
-      "Bash(python -c \"import os; size = os.path.getsize\\('report_default.pdf'\\); print\\(f'PDF size: {size:,} bytes \\({size//1024} KB\\)'\\)\")"
+      "Bash(python -c \"import os; size = os.path.getsize\\('report_default.pdf'\\); print\\(f'PDF size: {size:,} bytes \\({size//1024} KB\\)'\\)\")",
+      "Bash(python:*)",
+      "Bash(del housing_tmp.xlsx)",
+      "Bash(pytest tests/ -q)",
+      "WebFetch(domain:www.funda.nl)"
     ]
   }
 }
