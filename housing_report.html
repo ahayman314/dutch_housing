@@ -503,6 +503,16 @@ tr:last-child td { background: var(--light-blue); font-weight: 700; }
       <div class="metric-value" id="m-buy-yr30">—</div>
       <div class="metric-sub" id="m-rent-yr30">Rent: —</div>
     </div>
+    <div class="metric-card">
+      <div class="metric-label">Cash Burned at Year 30</div>
+      <div class="metric-value" id="m-cash-burned-yr30">—</div>
+      <div class="metric-sub">cumulative owner outlay</div>
+    </div>
+    <div class="metric-card">
+      <div class="metric-label">Home Equity at Year 30</div>
+      <div class="metric-value" id="m-equity-yr30">—</div>
+      <div class="metric-sub" id="m-home-value-yr30">Home value: —</div>
+    </div>
   </div>
 
   <!-- Buying costs breakdown cards -->
@@ -575,11 +585,18 @@ tr:last-child td { background: var(--light-blue); font-weight: 700; }
 
       <div class="cost-section-label">Mortgage</div>
       <div class="cost-row">
-        <span class="label">Gross Mortgage <span class="note">(annuity PMT — fixed; same every month)</span></span>
-        <span class="amount" id="c-pmt">—</span>
-        <span class="amount" id="c-pmt-y1">—</span>
-        <span class="amount" id="c-pmt-m30">—</span>
-        <span class="amount" id="c-pmt-y30">—</span>
+        <span class="label">Interest <span class="note">(interest portion of annuity PMT — shrinks as balance amortises)</span></span>
+        <span class="amount" id="c-interest">—</span>
+        <span class="amount" id="c-interest-y1">—</span>
+        <span class="amount" id="c-interest-m30">—</span>
+        <span class="amount" id="c-interest-y30">—</span>
+      </div>
+      <div class="cost-row">
+        <span class="label">Principal <span class="note">(equity portion of annuity PMT — grows as balance amortises)</span></span>
+        <span class="amount" id="c-principal">—</span>
+        <span class="amount" id="c-principal-y1">—</span>
+        <span class="amount" id="c-principal-m30">—</span>
+        <span class="amount" id="c-principal-y30">—</span>
       </div>
       <div class="cost-row">
         <span class="label">Interest Deduction <span class="note">(hypotheekrenteaftrek — shrinks as balance amortises)</span></span>
@@ -596,7 +613,7 @@ tr:last-child td { background: var(--light-blue); font-weight: 700; }
         <span class="amount" id="c-net-mortgage-y30">—</span>
       </div>
 
-      <div class="cost-section-label">Running Costs</div>
+      <div class="cost-section-label">Taxes</div>
       <div class="cost-row">
         <span class="label">Erfpacht <span class="note">(ground lease canon — ~80% of Amsterdam apartments)</span></span>
         <span class="amount" id="c-erfpacht">—</span>
@@ -605,18 +622,34 @@ tr:last-child td { background: var(--light-blue); font-weight: 700; }
         <span class="amount" id="c-erfpacht-y30">—</span>
       </div>
       <div class="cost-row">
-        <span class="label">VvE <span class="note">(owners' association service charge — mandatory for apartments)</span></span>
-        <span class="amount" id="c-vve">—</span>
-        <span class="amount" id="c-vve-y1">—</span>
-        <span class="amount" id="c-vve-m30">—</span>
-        <span class="amount" id="c-vve-y30">—</span>
-      </div>
-      <div class="cost-row">
         <span class="label">Property Tax <span class="note">(OZB — 0.0428% × WOZ / 12; scales with appreciation)</span></span>
         <span class="amount" id="c-ozb">—</span>
         <span class="amount" id="c-ozb-y1">—</span>
         <span class="amount" id="c-ozb-m30">—</span>
         <span class="amount" id="c-ozb-y30">—</span>
+      </div>
+      <div class="cost-row">
+        <span class="label">Eigenwoningforfait tax <span class="note">(deemed rental value — 0.35% × WOZ × tax rate / 12; scales with appreciation)</span></span>
+        <span class="amount" id="c-ewf">—</span>
+        <span class="amount" id="c-ewf-y1">—</span>
+        <span class="amount" id="c-ewf-m30">—</span>
+        <span class="amount" id="c-ewf-y30">—</span>
+      </div>
+      <div class="cost-row total">
+        <span class="label">Total Taxes</span>
+        <span class="amount" id="c-total-taxes">—</span>
+        <span class="amount" id="c-total-taxes-y1">—</span>
+        <span class="amount" id="c-total-taxes-m30">—</span>
+        <span class="amount" id="c-total-taxes-y30">—</span>
+      </div>
+
+      <div class="cost-section-label">Running Costs</div>
+      <div class="cost-row">
+        <span class="label">VvE <span class="note">(owners' association service charge — mandatory for apartments)</span></span>
+        <span class="amount" id="c-vve">—</span>
+        <span class="amount" id="c-vve-y1">—</span>
+        <span class="amount" id="c-vve-m30">—</span>
+        <span class="amount" id="c-vve-y30">—</span>
       </div>
       <div class="cost-row">
         <span class="label">Sewage Levy <span class="note">(rioolheffing — flat per property)</span></span>
@@ -655,13 +688,6 @@ tr:last-child td { background: var(--light-blue); font-weight: 700; }
         <span class="amount" id="c-utilities-owner-y1">—</span>
         <span class="amount" id="c-utilities-owner-m30">—</span>
         <span class="amount" id="c-utilities-owner-y30">—</span>
-      </div>
-      <div class="cost-row">
-        <span class="label">Eigenwoningforfait tax <span class="note">(deemed rental value — 0.35% × WOZ × tax rate / 12; scales with appreciation)</span></span>
-        <span class="amount" id="c-ewf">—</span>
-        <span class="amount" id="c-ewf-y1">—</span>
-        <span class="amount" id="c-ewf-m30">—</span>
-        <span class="amount" id="c-ewf-y30">—</span>
       </div>
       <div class="cost-row total">
         <span class="label">Total Running Costs</span>
@@ -804,9 +830,8 @@ const S = {
   erfpacht:         200,
   vve:              250,
   energy:           150,
-  // mortgage_amount and monthly_running_base are derived, not stored
-  get mortgage_amount()      { return this.purchase_price * this.ltv_pct / 100; },
-  get monthly_running_base() { return this.erfpacht + this.vve + 150 + 30; },
+  // mortgage_amount is derived, not stored
+  get mortgage_amount() { return this.purchase_price * this.ltv_pct / 100; },
 };
 
 // ═══════════════════════════════════════════════════════
@@ -898,13 +923,13 @@ function calcHomeownerTable(s, bc, sc) {
     if (yr === 0) {
       row.home_value        = s.purchase_price;
       row.mortgage_balance  = s.mortgage_amount;
-      row.home_equity       = 0;
+      row.home_equity       = s.purchase_price - s.mortgage_amount;  // down payment becomes equity immediately
       row.interest_pretax   = 0;
       row.tax_deduction     = 0;
       row.principal_repaid  = 0;
       row.running_maintenance = 0;
       row.owner_yearly_cost = 0;
-      row.cash_burned       = bc.total_buying_costs;
+      row.cash_burned       = bc.own_funds_required;  // buying costs + down payment
     } else {
       const prev = rows[yr - 1];
       row.home_value        = prev.home_value * (1 + s.appreciation);
@@ -913,9 +938,22 @@ function calcHomeownerTable(s, bc, sc) {
       row.interest_pretax   = prev.mortgage_balance * s.interest_rate;
       row.tax_deduction     = -row.interest_pretax * s.tax_rate;
       row.principal_repaid  = prev.mortgage_balance - row.mortgage_balance;
-      row.running_maintenance =
-        12 * s.monthly_running_base * Math.pow(1 + s.appreciation, yr - 1)
-        + prev.home_value * s.maintenance_pct;
+      const apprF  = Math.pow(1 + s.appreciation, yr - 1);
+      const infF   = Math.pow(1 + s.inflation,    yr - 1);
+      const woz_yr = s.woz_value * apprF;
+      row.running_maintenance = (
+        s.erfpacht * 12                         // fixed
+        + s.vve       * 12 * infF               // inflates
+        + woz_yr * 0.000428                     // OZB annual (0.0428% × WOZ)
+        + 19 * 12 * infF                        // sewage levy: inflates
+        + 23 * 12                               // water board property: fixed
+        + 30 * 12 * infF                        // home insurance: inflates
+        + 33 * 12 * infF                        // waste collection: inflates (shared)
+        + 7  * 12 * infF                        // water board residents: inflates (shared)
+        + s.energy * 12 * infF                  // utilities: inflates (shared)
+        + woz_yr * 0.0035 * s.tax_rate          // EWF annual
+        + prev.home_value * s.maintenance_pct   // maintenance: scales with home value
+      );
       row.owner_yearly_cost =
         row.interest_pretax + row.tax_deduction + row.principal_repaid + row.running_maintenance;
       row.cash_burned       = prev.cash_burned + row.owner_yearly_cost;
@@ -938,13 +976,16 @@ function calcRenterTable(s, bc, ht) {
     if (yr === 0) {
       row.renter_yearly_cost    = 0;
       row.rent_paid_cumulative  = 0;
-      row.stock_portfolio       = bc.total_buying_costs;
+      row.stock_portfolio       = bc.own_funds_required;  // renter invests the full amount they'd have needed upfront
     } else {
-      const prev    = rows[yr - 1];
-      const yearly  = 12 * base_rent * Math.pow(1 + s.rent_increase, yr - 1);
-      const surplus = ht[yr].owner_yearly_cost - yearly;
-      row.renter_yearly_cost   = yearly;
-      row.rent_paid_cumulative = prev.rent_paid_cumulative + yearly;
+      const prev       = rows[yr - 1];
+      const infF       = Math.pow(1 + s.inflation, yr - 1);
+      const rent_yr    = 12 * base_rent * Math.pow(1 + s.rent_increase, yr - 1);
+      const shared_yr  = (33 + 7 + s.energy) * 12 * infF;  // shared resident costs
+      const total_yr   = rent_yr + shared_yr;
+      const surplus    = ht[yr].owner_yearly_cost - total_yr;  // shared cancels; surplus = owner_only - rent
+      row.renter_yearly_cost   = total_yr;
+      row.rent_paid_cumulative = prev.rent_paid_cumulative + total_yr;
       row.stock_portfolio      =
         prev.stock_portfolio * (1 + s.stock_return)
         + Math.max(0, surplus) * (1 + s.stock_return / 2);
@@ -1137,12 +1178,16 @@ function renderSummary(bc, mc, sc, ht, rt, be) {
   setText('m-breakeven', be != null
     ? `${be} mo (${Math.floor(be/12)}y ${be%12}m)`
     : 'No crossover');
-  const buy30  = ht[30].net_wealth;
-  const rent30 = rt[30].net_wealth;
+  const last   = ht.length - 1;
+  const buy30  = ht[last].net_wealth;
+  const rent30 = rt[last].net_wealth;
   const buyEl  = document.getElementById('m-buy-yr30');
   buyEl.textContent = fmtEur(buy30);
   buyEl.className   = 'metric-value ' + cls(buy30);
-  setText('m-rent-yr30', 'Rent: ' + fmtEur(rent30));
+  setText('m-rent-yr30',        'Rent: ' + fmtEur(rent30));
+  setText('m-cash-burned-yr30', fmtEur(ht[last].cash_burned));
+  setText('m-equity-yr30',      fmtEur(ht[last].home_equity));
+  setText('m-home-value-yr30',  'Home value: ' + fmtEur(ht[last].home_value));
 }
 
 function renderCosts(bc, mc, sc, ht, rt) {
@@ -1197,24 +1242,36 @@ function renderCosts(bc, mc, sc, ht, rt) {
     setText(id_y30, fmtEur(m30 * 12));
   }
 
-  // Mortgage
-  set4('c-pmt',         pmt,                            pmt*12,                            pmt,            pmt*12);
-  set4('c-deduction',   mc.mortgage_interest_deduction, mc.mortgage_interest_deduction*12, ded_m30,        ded_y30);
-  set4('c-net-mortgage',mc.net_mortgage_cost_yr1,       mc.net_mortgage_cost_yr1*12,       net_m30,        net_y30);
+  // Mortgage — split into interest and principal components
+  const int_m1  = mc.mortgage_interest_yr1;       // monthly interest year 1
+  const prin_m1 = pmt - int_m1;                   // monthly principal year 1
+  const prin_m30 = pmt - int_m30;                 // monthly principal year 30
+  const prin_y30 = pmt * 12 - ht[lastIdx].interest_pretax;  // annual principal year 30
+  set4('c-interest',    int_m1,  int_m1*12,  int_m30,  ht[lastIdx].interest_pretax);
+  set4('c-principal',   prin_m1, prin_m1*12, prin_m30, prin_y30);
+  set4('c-deduction',   mc.mortgage_interest_deduction, mc.mortgage_interest_deduction*12, ded_m30, ded_y30);
+  set4('c-net-mortgage',mc.net_mortgage_cost_yr1,       mc.net_mortgage_cost_yr1*12,       net_m30, net_y30);
 
-  // Running costs
-  set4('c-erfpacht',       S.erfpacht,                      S.erfpacht*12,                      S.erfpacht,       S.erfpacht*12);
-  set4('c-vve',            S.vve,                           S.vve*12,                           vve_m30,          vve_m30*12);
-  set4('c-ozb',            mc.ozb,                          mc.ozb*12,                          ozb_m30,          ozb_m30*12);
-  set2('c-sewage-m30',     'c-sewage-y30',                  sewage_m30);
-  set2('c-insurance-m30',  'c-insurance-y30',               insurance_m30);
-  set4('c-maintenance',    mc.maintenance,                  mc.maintenance*12,                  maintenance_m30,  maintenance_m30*12);
-  set2('c-waste-m30',      'c-waste-y30',                   waste_m30);
-  set2('c-wbr-m30',        'c-wbr-y30',                     wbr_m30);
-  set4('c-utilities-owner',S.energy,                        S.energy*12,                        utilities_m30,    utilities_m30*12);
-  set4('c-ewf',            mc.eigenwoningforfait_tax_impact,mc.eigenwoningforfait_tax_impact*12, ewf_tax_m30,      ewf_tax_m30*12);
-  set4('c-total-running',  mc.total_running_costs,          mc.total_running_costs*12,          running_m30,      running_m30*12);
-  set4('c-total-monthly',  mc.total_monthly_yr1,            mc.total_monthly_yr1*12,            total_m30,        total_m30*12);
+  // Taxes subtotal
+  const taxes_m1  = S.erfpacht + mc.ozb + mc.eigenwoningforfait_tax_impact;
+  const taxes_m30 = S.erfpacht + ozb_m30 + ewf_tax_m30;
+  set4('c-erfpacht',    S.erfpacht,                      S.erfpacht*12,                      S.erfpacht,  S.erfpacht*12);
+  set4('c-ozb',         mc.ozb,                          mc.ozb*12,                          ozb_m30,     ozb_m30*12);
+  set4('c-ewf',         mc.eigenwoningforfait_tax_impact, mc.eigenwoningforfait_tax_impact*12, ewf_tax_m30, ewf_tax_m30*12);
+  set4('c-total-taxes', taxes_m1, taxes_m1*12, taxes_m30, taxes_m30*12);
+
+  // Running costs (excl. taxes)
+  const run_m1  = mc.total_running_costs - taxes_m1;
+  const run_m30 = running_m30 - taxes_m30;
+  set4('c-vve',            S.vve,        S.vve*12,        vve_m30,         vve_m30*12);
+  set2('c-sewage-m30',     'c-sewage-y30',                sewage_m30);
+  set2('c-insurance-m30',  'c-insurance-y30',             insurance_m30);
+  set4('c-maintenance',    mc.maintenance, mc.maintenance*12, maintenance_m30, maintenance_m30*12);
+  set2('c-waste-m30',      'c-waste-y30',                 waste_m30);
+  set2('c-wbr-m30',        'c-wbr-y30',                   wbr_m30);
+  set4('c-utilities-owner',S.energy,     S.energy*12,     utilities_m30,   utilities_m30*12);
+  set4('c-total-running',  run_m1,       run_m1*12,       run_m30,         run_m30*12);
+  set4('c-total-monthly',  mc.total_monthly_yr1, mc.total_monthly_yr1*12, total_m30, total_m30*12);
 
   // Rent equivalent
   const rent_m1    = S.purchase_price / (S.price_to_rent * 12);

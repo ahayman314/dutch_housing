@@ -9,7 +9,7 @@
       "Bash(python:*)",
       "Bash(del housing_tmp.xlsx)",
       "Bash(pytest tests/ -q)",
-      "WebFetch(domain:www.funda.nl)"
+      "Bash(grep -E \"^[0-9]{2,3}\\\\|\" 'C:/Users/andre/repos/housing_reports/dutch_housing_glossary.md')"
     ]
   }
 }
