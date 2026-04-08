@@ -385,6 +385,7 @@ tr:last-child td { background: var(--light-blue); font-weight: 700; }
     <label><input type="checkbox" id="cb-new_build"> New Build</label>
     <label><input type="checkbox" id="cb-buyers_agent" checked> Buyer's Agent</label>
     <label><input type="checkbox" id="cb-bank_guarantee" checked> Bank Guarantee</label>
+    <label><input type="checkbox" id="cb-mortgage_advisor" checked> Mortgage Advisor</label>
   </div>
 
   <div class="param-section">Mortgage</div>
@@ -567,7 +568,7 @@ tr:last-child td { background: var(--light-blue); font-weight: 700; }
       </div>
       <div class="cost-row">
         <span class="label">Mortgage Advisor <span class="note">(hypotheekadviseur — fee for arranging and advising on the mortgage)</span></span>
-        <span class="amount">€2,275</span>
+        <span class="amount" id="c-mortgage-advisor">—</span>
       </div>
       <div class="cost-row" style="color:#2a7a5a">
         <span class="label">Tax Deduction <span class="note">(aftrek financieringskosten — advisor, appraisal &amp; mortgage deed deductible at marginal rate in purchase year)</span></span>
@@ -820,6 +821,7 @@ const S = {
   tax_rate:         0.375,
   buyers_agent:     true,
   bank_guarantee:   true,
+  mortgage_advisor: true,
   appreciation:     0.04,
   price_to_rent:    18,
   rent_increase:    0.03,
@@ -867,7 +869,7 @@ function calcBuyingCosts(s) {
   const notary_mortgage    = 885;  // notary hypotheekakte (€750) + Kadaster mortgage registration (€135)
   const kadaster           = 135;
   const appraisal          = 625;
-  const mortgage_advisor   = 2275;
+  const mortgage_advisor   = s.mortgage_advisor ? 2275 : 0;
   const bank_guarantee_fee = s.bank_guarantee ? s.purchase_price * 0.10 * 0.01 : 0;
   const subtotal_txn       = notary_deed + notary_mortgage + kadaster + appraisal + mortgage_advisor + bank_guarantee_fee;
 
@@ -1187,6 +1189,7 @@ function renderCosts(bc, mc, sc, ht, rt) {
   setText('c-transfer-tax',        fmtEur(bc.transfer_tax));
   setText('c-buyers-agent',        bc.buyers_agent_cost > 0 ? fmtEur(bc.buyers_agent_cost) : '—');
   setText('c-bank-guarantee',      bc.bank_guarantee_fee > 0 ? fmtEur(bc.bank_guarantee_fee) : '—');
+  setText('c-mortgage-advisor',    bc.mortgage_advisor > 0 ? fmtEur(bc.mortgage_advisor) : '—');
   setText('c-financing-deduction', '(' + fmtEur(bc.financing_deduction) + ')');
   setText('c-net-mortgage-costs',  fmtEur(bc.net_mortgage_costs));
   setText('c-total-buying',        fmtEur(bc.total_buying_costs));
@@ -1430,7 +1433,7 @@ numParams.forEach(({ key, isPct, isInt }) => {
 });
 
 // Checkboxes
-['under_35_first','new_build','buyers_agent','bank_guarantee','invest_diff'].forEach(key => {
+['under_35_first','new_build','buyers_agent','bank_guarantee','mortgage_advisor','invest_diff'].forEach(key => {
   const cb = document.getElementById(`cb-${key}`);
   if (!cb) return;
   cb.addEventListener('change', () => {
