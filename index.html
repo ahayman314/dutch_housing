@@ -548,7 +548,7 @@ tr:last-child td { background: var(--light-blue); font-weight: 700; }
       </div>
       <div class="cost-row">
         <span class="label">Notary — Deed of Transfer <span class="note">(notaris leveringsakte — transfers legal ownership; exists regardless of mortgage)</span></span>
-        <span class="amount">€1,250</span>
+        <span class="amount">€600</span>
       </div>
       <div class="cost-row">
         <span class="label">Kadaster <span class="note">(land registry — registers new ownership; required for all property transfers)</span></span>
@@ -578,6 +578,11 @@ tr:last-child td { background: var(--light-blue); font-weight: 700; }
         <span class="label">Mortgage Advisor <span class="note">(hypotheekadviseur — fee for arranging and advising on the mortgage)</span></span>
         <span class="amount">€2,275</span>
       </div>
+      <div class="cost-row" style="color:#2a7a5a">
+        <span class="label">Tax Deduction <span class="note">(aftrek financieringskosten — advisor, appraisal &amp; mortgage deed deductible at marginal rate in purchase year)</span></span>
+        <span class="amount" id="c-financing-deduction">—</span>
+      </div>
+      <div class="cost-row total"><span class="label">Net Mortgage Costs</span><span class="amount" id="c-net-mortgage-costs">—</span></div>
 
       <div class="cost-row total"><span class="label">Total Buying Costs</span><span class="amount" id="c-total-buying">—</span></div>
 
@@ -867,7 +872,7 @@ function calcBuyingCosts(s) {
   const buyers_agent_cost  = s.buyers_agent ? s.purchase_price * 0.015 * 1.21 : 0;
   const subtotal_property  = transfer_tax + structural_survey + buyers_agent_cost;
 
-  const notary_deed        = 1250;
+  const notary_deed        = 600;
   const notary_mortgage    = 885;  // notary hypotheekakte (€750) + Kadaster mortgage registration (€135)
   const kadaster           = 135;
   const appraisal          = 625;
@@ -875,11 +880,16 @@ function calcBuyingCosts(s) {
   const bank_guarantee_fee = s.bank_guarantee ? s.purchase_price * 0.10 * 0.01 : 0;
   const subtotal_txn       = notary_deed + notary_mortgage + kadaster + appraisal + mortgage_advisor + bank_guarantee_fee;
 
-  const total = subtotal_property + subtotal_txn;
+  // Financing costs tax deduction (aftrek financieringskosten eigen woning):
+  // mortgage advisor, appraisal and notary mortgage deed are deductible in year of purchase
+  const financing_deduction  = (notary_mortgage + appraisal + mortgage_advisor) * s.tax_rate;
+  const net_mortgage_costs   = notary_mortgage + appraisal + mortgage_advisor - financing_deduction;
+
+  const total = subtotal_property + subtotal_txn - financing_deduction;
   return {
     transfer_tax, structural_survey, buyers_agent_cost, subtotal_property,
     notary_deed, notary_mortgage, kadaster, appraisal, mortgage_advisor, bank_guarantee_fee,
-    subtotal_txn, total_buying_costs: total,
+    subtotal_txn, financing_deduction, net_mortgage_costs, total_buying_costs: total,
     buying_costs_pct: total / s.purchase_price,
     own_funds_required: total + Math.max(s.purchase_price - s.mortgage_amount, 0),
   };
@@ -1183,10 +1193,12 @@ function renderSummary(bc, mc, sc, ht, rt, be) {
 
 function renderCosts(bc, mc, sc, ht, rt) {
   // One-time buying costs
-  setText('c-transfer-tax',   fmtEur(bc.transfer_tax));
-  setText('c-buyers-agent',   bc.buyers_agent_cost > 0 ? fmtEur(bc.buyers_agent_cost) : '—');
-  setText('c-bank-guarantee', bc.bank_guarantee_fee > 0 ? fmtEur(bc.bank_guarantee_fee) : '—');
-  setText('c-total-buying',   fmtEur(bc.total_buying_costs));
+  setText('c-transfer-tax',        fmtEur(bc.transfer_tax));
+  setText('c-buyers-agent',        bc.buyers_agent_cost > 0 ? fmtEur(bc.buyers_agent_cost) : '—');
+  setText('c-bank-guarantee',      bc.bank_guarantee_fee > 0 ? fmtEur(bc.bank_guarantee_fee) : '—');
+  setText('c-financing-deduction', '(' + fmtEur(bc.financing_deduction) + ')');
+  setText('c-net-mortgage-costs',  fmtEur(bc.net_mortgage_costs));
+  setText('c-total-buying',        fmtEur(bc.total_buying_costs));
   setText('c-selling',        fmtEur(sc.sellers_agent) + ' (' + fmtPct(sc.selling_costs_pct) + ')');
 
   // Year 30 derived values
