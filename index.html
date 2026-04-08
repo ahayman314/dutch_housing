@@ -383,6 +383,8 @@ tr:last-child td { background: var(--light-blue); font-weight: 700; }
   <div class="checkbox-group">
     <label><input type="checkbox" id="cb-under_35_first"> Under 35 &amp; First Home</label>
     <label><input type="checkbox" id="cb-new_build"> New Build</label>
+    <label><input type="checkbox" id="cb-buyers_agent" checked> Buyer's Agent</label>
+    <label><input type="checkbox" id="cb-bank_guarantee" checked> Bank Guarantee</label>
   </div>
 
   <div class="param-section">Mortgage</div>
@@ -411,13 +413,6 @@ tr:last-child td { background: var(--light-blue); font-weight: 700; }
 
   <div class="param-section">Tax &amp; Costs</div>
   <div class="input-group">
-    <label>Marginal Tax Rate<span class="unit-hint">%</span></label>
-    <div class="input-row">
-      <input type="range" id="sl-tax_rate" min="20" max="50" step="0.5" value="37.5">
-      <input type="number"  id="num-tax_rate" min="20" max="50" step="0.5" value="37.5">
-    </div>
-  </div>
-  <div class="input-group">
     <label>Erfpacht Canon<span class="unit-hint">€/mo</span></label>
     <div class="input-row">
       <input type="range" id="sl-erfpacht" min="0" max="1000" step="25" value="200">
@@ -444,10 +439,6 @@ tr:last-child td { background: var(--light-blue); font-weight: 700; }
       <input type="range" id="sl-maintenance_pct" min="0.05" max="2" step="0.05" value="0.2">
       <input type="number"  id="num-maintenance_pct" min="0.05" max="2" step="0.05" value="0.20">
     </div>
-  </div>
-  <div class="checkbox-group">
-    <label><input type="checkbox" id="cb-buyers_agent" checked> Buyer's Agent</label>
-    <label><input type="checkbox" id="cb-bank_guarantee" checked> Bank Guarantee</label>
   </div>
 
   <div class="param-section">Growth Assumptions</div>
@@ -1406,7 +1397,6 @@ const numParams = [
   { key: 'ltv_pct',        isPct: false, isInt: true  },
   { key: 'interest_rate',  isPct: true,  isInt: false },
   { key: 'mortgage_term',  isPct: false, isInt: true  },
-  { key: 'tax_rate',       isPct: true,  isInt: false },
   { key: 'erfpacht',       isPct: false, isInt: true  },
   { key: 'vve',            isPct: false, isInt: true  },
   { key: 'energy',         isPct: false, isInt: true  },
