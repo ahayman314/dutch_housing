@@ -229,6 +229,111 @@ Assumed annual return on an index fund portfolio. Used to model the renter's alt
 
 ---
 
+## Mortgage Clauses & Expat Considerations
+
+### Standard Mortgage Clauses
+
+**Penalty-free repayment allowance (boetevrije ruimte)**
+Most Dutch mortgages allow you to repay a portion of the original principal each year without triggering a early repayment penalty (boeterente). The standard allowance is **10–20% of the original loan per year** — the exact percentage is set by the lender and stated in the mortgage offer (hypotheekofferte). Repayments within this allowance are free; anything above it incurs the penalty.
+
+| Lender type | Typical boetevrije ruimte |
+|-------------|--------------------------|
+| Most major banks | 10% of original principal/yr |
+| Some lenders (e.g. Triodos, Knab) | 20% of original principal/yr |
+| NHG mortgage | Typically 10% |
+
+**Implication:** On a €550,000 mortgage at 10% allowance, you can repay up to €55,000/year penalty-free. If you plan to overpay aggressively, compare lenders on this figure — it can meaningfully affect your total interest cost.
+
+---
+
+**Early repayment penalty (boeterente)**
+If you repay more than the boetevrije ruimte allows — or repay the entire mortgage early — during the fixed-rate period, the bank charges a penalty. It is calculated as the **interest differential** between your original rate and the current market rate for the remaining fixed period, applied to the amount being repaid early.
+
+Example: original rate 4.44%, current market rate 3.5%, 5 years remaining on a €400,000 balance → penalty ≈ €400,000 × (4.44% − 3.5%) × ~4.5 years ≈ ~€17,000.
+
+When rates have risen since you fixed, the penalty is zero or minimal (the bank is happy to get the money back at a now-higher rate). When rates have fallen, the penalty is substantial.
+
+---
+
+**Owner-occupancy requirement (eigenwoningvereiste)**
+Dutch residential mortgages are issued specifically for a primary residence. The contract requires that you live in the property as your main home. This has two significant implications:
+
+1. **Rental prohibition (verhuurverbod)** — see below
+2. **Tax treatment** — the mortgage interest deduction (hypotheekrenteaftrek) and eigenwoningforfait only apply while the property is your primary residence (Box 1). If you move out, the property shifts to Box 3, you lose the deduction, and a different tax treatment applies.
+
+---
+
+**Rental prohibition (verhuurverbod)**
+Virtually all Dutch residential mortgages contain an explicit clause prohibiting rental of the property without the bank's prior written consent. This is not a minor condition — breaching it gives the bank the right to **demand immediate full repayment** of the mortgage (opeisbaarheid).
+
+**If you want to rent the property out:**
+- You must request written permission from the bank before doing so
+- Most banks will only grant temporary permission (e.g. if you are on a short-term international assignment) — not indefinite rental
+- NHG mortgages: the NHG guarantee immediately lapses on rental; the interest rate benefit is lost
+- Permanent rental requires refinancing to a **buy-to-let mortgage** (verhuurhypotheek) — a different product with meaningfully different terms (see below)
+
+**Tax consequences of renting out:**
+- Property exits the eigenwoningregime (Box 1) and enters Box 3
+- Hypotheekrenteaftrek (mortgage interest deduction) is lost entirely
+- Eigenwoningforfait no longer applies
+- The property's net value is instead taxed annually under Box 3 wealth tax (~2.2% effective rate on the equity)
+
+---
+
+**Buy-to-let mortgage (verhuurhypotheek)**
+A separate mortgage product for properties that will be rented out. Key differences from a residential mortgage:
+
+| Feature | Residential mortgage | Buy-to-let mortgage |
+|---------|---------------------|-------------------|
+| Interest rate | ~4–5% | ~5–7% |
+| Maximum LTV | 100% | 70–80% |
+| Hypotheekrenteaftrek | Yes (primary residence) | No |
+| Rental income assessment | N/A | Lender assesses rental yield |
+| NHG | Available (if ≤ €435k) | Not available |
+
+If you intend to eventually rent the property out, the financial model changes substantially — higher rate, lower LTV, and no tax deduction mean the buy-to-let scenario is significantly more expensive than the owner-occupier scenario modelled here.
+
+---
+
+### Expat-Specific Considerations
+
+**EU vs. non-EU citizenship**
+EU/EEA citizens have the same rights as Dutch nationals to purchase property and obtain a mortgage. Non-EU citizens (including UK nationals post-Brexit, Americans, Australians, etc.) can also buy and borrow, but face additional lender scrutiny and some banks will decline non-EU applicants outright — particularly for higher LTV mortgages. An independent mortgage advisor is especially important for non-EU expats as they know which lenders are expat-friendly.
+
+**Residency and BSN requirement**
+To obtain a Dutch mortgage you must:
+- Be registered at a Dutch address (ingeschreven bij de gemeente)
+- Have a BSN (burgerservicenummer — citizen service number) and DigiD
+- Non-residents applying for a Dutch mortgage face very restricted options and typically much lower maximum LTV (60–70%)
+
+**Employment contract type**
+Lenders are cautious about temporary contracts. If you are on a fixed-term contract:
+- Many lenders require the contract to have at least 6–12 months remaining
+- A *werkgeversverklaring* (employer's intention statement) saying the contract is expected to be renewed helps significantly
+- Self-employed expats and those employed by a foreign company face the most restrictions — some lenders will not lend to these profiles at all
+
+**30% ruling (30%-regeling)**
+The Dutch 30% ruling allows qualifying expats to receive 30% of their gross salary tax-free. For mortgage purposes:
+- Most lenders only count the **base taxable salary** (after applying the ruling) for affordability calculations — not the gross including the tax-free portion
+- This reduces your maximum mortgage compared to what your total gross salary would suggest
+- Some lenders treat it differently; your mortgage advisor should specifically address this
+- The ruling has a maximum duration (currently 5 years), after which your taxable income increases — this affects your future hypotheekrenteaftrek benefit and affordability
+
+**Leaving the Netherlands — the core expat risk**
+If you leave the Netherlands while still holding a residential mortgage:
+- You are likely in breach of the owner-occupancy clause
+- You must either: sell the property, get written rental permission from the bank (temporary), or refinance to a buy-to-let mortgage
+- If you sell during the fixed-rate period, the boeterente applies to the full outstanding balance
+- Plan your fixed-rate period length accordingly — a 5-year fixed period gives more flexibility than a 10-year if there is any chance you leave within the decade
+
+**Foreign income and currency risk**
+If your income is paid in a foreign currency (USD, GBP, etc.):
+- Some Dutch lenders will not accept foreign-currency income at all
+- Those that do typically apply a haircut (e.g. count only 80% of converted income) to account for exchange rate risk
+- Your mortgage advisor should identify lenders that accept your specific income profile
+
+---
+
 ## Dutch Legal & Tax Terms
 
 **Overdrachtsbelasting — Transfer Tax**
