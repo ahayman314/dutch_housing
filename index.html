@@ -334,6 +334,150 @@ tr:last-child td { background: var(--light-blue); font-weight: 700; }
   border-bottom: 1px solid var(--light-blue);
   margin-bottom: 1px;
 }
+/* ── Buying Process Timeline ── */
+#tab-timeline { overflow: visible; }
+.tl-header {
+  display: grid;
+  grid-template-columns: 1fr 110px 1fr;
+  margin-bottom: 14px;
+  padding-bottom: 8px;
+  border-bottom: 2px solid var(--light-blue);
+}
+.tl-header-left  { text-align: right; padding-right: 12px; font-size: 11px; font-weight: 700; color: var(--blue); text-transform: uppercase; letter-spacing: .5px; }
+.tl-header-center { text-align: center; font-size: 10px; font-weight: 700; color: var(--mid-gray); text-transform: uppercase; letter-spacing: .5px; }
+.tl-header-right { text-align: left; padding-left: 12px; font-size: 11px; font-weight: 700; color: var(--green); text-transform: uppercase; letter-spacing: .5px; }
+.tl-legend {
+  display: flex; gap: 18px; justify-content: center; flex-wrap: wrap;
+  margin-bottom: 14px; font-size: 10.5px; color: var(--mid-gray);
+}
+.tl-legend span { display: flex; align-items: center; gap: 5px; }
+.tl-legend-dot {
+  width: 9px; height: 9px; border-radius: 50%; display: inline-block;
+}
+.tl-wrap { position: relative; padding-bottom: 8px; }
+.tl-spine {
+  position: absolute; left: 50%; top: 0; bottom: 0;
+  width: 2px; background: var(--light-blue);
+  transform: translateX(-50%); z-index: 0;
+}
+.tl-row {
+  display: grid; grid-template-columns: 1fr 110px 1fr;
+  align-items: start; margin-bottom: 10px; position: relative;
+}
+.tl-left  { padding-right: 14px; text-align: right; }
+.tl-right { padding-left: 14px; }
+.tl-mid {
+  display: flex; flex-direction: column; align-items: center;
+  gap: 5px; z-index: 1; padding: 0 4px;
+}
+.tl-badge {
+  font-size: 9px; font-weight: 700; background: var(--blue); color: #fff;
+  padding: 2px 7px; border-radius: 10px; white-space: nowrap; text-align: center;
+}
+.tl-dot {
+  width: 10px; height: 10px; border-radius: 50%;
+  background: var(--mid-blue); border: 2px solid #fff;
+  box-shadow: 0 0 0 1.5px var(--mid-blue);
+}
+.tl-row.intersect .tl-badge { background: var(--orange); font-size: 9.5px; }
+.tl-row.intersect .tl-dot {
+  width: 15px; height: 15px; background: var(--orange);
+  box-shadow: 0 0 0 3px rgba(197,90,17,.2);
+}
+/* Timeline filter state */
+.tl-setup {
+  display: flex; gap: 16px; align-items: center; flex-wrap: wrap;
+  background: var(--light-gray); border-radius: 5px; padding: 7px 12px;
+  margin-bottom: 14px; font-size: 11px; color: var(--dark);
+}
+.tl-setup-label { font-size: 9.5px; font-weight: 700; text-transform: uppercase; letter-spacing: .5px; color: var(--mid-gray); }
+.tl-setup-item { display: flex; align-items: center; gap: 5px; cursor: pointer; user-select: none; }
+.tl-setup-item input[type=checkbox] { accent-color: var(--blue); cursor: pointer; width: 13px; height: 13px; }
+.tl-wrap.no-advisor   .tl-if-advisor    { display: none; }
+.tl-wrap.no-guarantee .tl-if-guarantee  { display: none; }
+.tl-wrap:not(.no-advisor)   .tl-if-no-advisor   { display: none; }
+.tl-wrap:not(.no-guarantee) .tl-if-no-guarantee { display: none; }
+.tl-intersect-label {
+  font-size: 8.5px; font-weight: 700; color: var(--orange);
+  text-transform: uppercase; letter-spacing: .4px; text-align: center;
+  line-height: 1.2;
+}
+.tl-card {
+  background: #f9fafb; border: 1px solid #e8edf2; border-radius: 5px;
+  padding: 7px 10px; font-size: 11px; line-height: 1.5; margin-bottom: 4px;
+}
+.tl-left .tl-card  { border-right: 3px solid var(--mid-blue); }
+.tl-right .tl-card { border-left: 3px solid var(--green); }
+.tl-row.intersect .tl-left .tl-card  { background: #fff8f4; border-color: rgba(197,90,17,.2); border-right-color: var(--orange); }
+.tl-row.intersect .tl-right .tl-card { background: #fff8f4; border-color: rgba(197,90,17,.2); border-left-color: var(--orange); }
+.tl-card strong { display: block; font-size: 11px; font-weight: 700; color: var(--dark); margin-bottom: 3px; }
+.tl-card ul { padding-left: 13px; margin: 0; }
+.tl-card ul li { margin-bottom: 2px; }
+.tl-empty { min-height: 8px; }
+.tl-prep {
+  margin-top: 6px;
+  padding: 5px 8px;
+  background: #fffbeb;
+  border-left: 3px solid #d97706;
+  border-radius: 0 4px 4px 0;
+  font-size: 10.5px;
+  color: #78350f;
+  line-height: 1.45;
+}
+.tl-prep-label {
+  font-weight: 700;
+  font-size: 9px;
+  text-transform: uppercase;
+  letter-spacing: .5px;
+  display: block;
+  margin-bottom: 2px;
+  color: #92400e;
+}
+.tl-deadlines {
+  margin-top: 6px;
+  border-left: 3px solid #dc2626;
+  border-radius: 0 4px 4px 0;
+  overflow: hidden;
+  font-size: 10.5px;
+}
+.tl-dl-header {
+  padding: 3px 8px 2px;
+  font-size: 9px; font-weight: 700; text-transform: uppercase; letter-spacing: .5px;
+  color: #dc2626; background: #fef2f2; border-bottom: 1px solid #fecaca;
+}
+.tl-dl-row {
+  display: grid; grid-template-columns: 72px 1fr; gap: 6px;
+  padding: 3px 8px; background: #fef2f2; border-bottom: 1px solid #fecaca;
+  line-height: 1.4;
+}
+.tl-dl-row:last-child { border-bottom: none; }
+.tl-dl-when { font-weight: 700; color: #dc2626; white-space: nowrap; font-size: 10px; }
+.tl-dl-what { color: #7f1d1d; }
+.tl-duration {
+  margin-top: 6px;
+  border-left: 3px solid #0891b2;
+  border-radius: 0 4px 4px 0;
+  overflow: hidden;
+  font-size: 10.5px;
+}
+.tl-dur-header {
+  padding: 3px 8px 2px;
+  font-size: 9px; font-weight: 700; text-transform: uppercase; letter-spacing: .5px;
+  color: #0891b2; background: #ecfeff; border-bottom: 1px solid #a5f3fc;
+}
+.tl-dur-row {
+  display: grid; grid-template-columns: auto 1fr; gap: 8px;
+  padding: 3px 8px; background: #f0fdff; border-bottom: 1px solid #cffafe;
+  line-height: 1.4;
+}
+.tl-dur-row:last-child { border-bottom: none; }
+.tl-dur-time { font-weight: 700; color: #0e7490; white-space: nowrap; font-size: 10px; }
+.tl-dur-what { color: #164e63; }
+/* Left-column boxes: flip so time sits on the right (near center spine) */
+.tl-left .tl-dur-row { grid-template-columns: 1fr auto; }
+.tl-left .tl-dur-time { order: 2; }
+.tl-left .tl-dur-what { order: 1; }
+
 /* Monthly card 4-column layout */
 .monthly-card .cost-row {
   display: grid;
@@ -769,6 +913,7 @@ tr:last-child td { background: var(--light-blue); font-weight: 700; }
     <button class="tab-btn active" data-tab="homeowner">Homeowner Table</button>
     <button class="tab-btn" data-tab="renter">Renter Table</button>
     <button class="tab-btn" data-tab="sensitivity">Sensitivity</button>
+    <button class="tab-btn" data-tab="timeline">Process Guide</button>
   </div>
 
   <div id="tab-homeowner" class="tab-panel active">
@@ -800,6 +945,324 @@ tr:last-child td { background: var(--light-blue); font-weight: 700; }
       <div><h4>Interest Rate</h4><div id="sens-rate"></div></div>
     </div>
   </div>
+
+  <!-- Process Guide Timeline -->
+  <div id="tab-timeline" class="tab-panel">
+    <div class="tl-header">
+      <div class="tl-header-left">Mortgage Flow</div>
+      <div class="tl-header-center">Timeline</div>
+      <div class="tl-header-right">Buying Flow</div>
+    </div>
+    <div class="tl-legend">
+      <span><span class="tl-legend-dot" style="background:var(--mid-blue)"></span> Mortgage step</span>
+      <span><span class="tl-legend-dot" style="background:var(--green)"></span> Buying step</span>
+      <span><span class="tl-legend-dot" style="background:var(--orange)"></span> Intersection — both flows active</span>
+      <span><span class="tl-legend-dot" style="background:#d97706"></span> Prepare in advance</span>
+      <span><span class="tl-legend-dot" style="background:#dc2626"></span> Deadline</span>
+      <span><span class="tl-legend-dot" style="background:#0891b2"></span> Duration</span>
+    </div>
+    <div class="tl-setup">
+      <span class="tl-setup-label">Your situation:</span>
+      <label class="tl-setup-item"><input type="checkbox" id="tl-cb-advisor" checked> Using mortgage advisor (hypotheekadviseur)</label>
+      <label class="tl-setup-item"><input type="checkbox" id="tl-cb-guarantee" checked> Using bank guarantee (bankgarantie)</label>
+    </div>
+
+    <div class="tl-wrap">
+      <div class="tl-spine"></div>
+
+      <!-- Phase 1: Pre-search prep -->
+      <div class="tl-row">
+        <div class="tl-left">
+          <div class="tl-card">
+            <strong>Prepare finances</strong>
+            <ul>
+              <li class="tl-if-advisor">Engage independent mortgage advisor (hypotheekadviseur)</li>
+              <li class="tl-if-advisor">Get maximum borrowing capacity (mortgage indicatie) in writing from any provider</li>
+              <li class="tl-if-no-advisor">Apply to lender directly — compare rates on Independer.nl</li>
+              <li class="tl-if-no-advisor">Request a mortgage indicatie from a lender to confirm your ceiling</li>
+              <li>Confirm NHG eligibility if mortgage ≤ €470k (2026 limit)</li>
+              <li class="tl-if-guarantee">Arrange bank guarantee facility if 100% LTV</li>
+            </ul>
+            <div class="tl-prep tl-if-advisor">
+              <span class="tl-prep-label">Bring to first advisor meeting</span>
+              Recent payslips, DigiD, employer statement (werkgeversverklaring), last year's tax return (if self-employed)
+            </div>
+            <div class="tl-prep tl-if-no-advisor">
+              <span class="tl-prep-label">Prepare for direct application</span>
+              Recent payslips, DigiD, employer statement (werkgeversverklaring), bank statements (3 months), last year's tax return (if self-employed)
+            </div>
+          </div>
+        </div>
+        <div class="tl-mid">
+          <div class="tl-badge">−8w to −4w</div>
+          <div class="tl-dot"></div>
+        </div>
+        <div class="tl-right">
+          <div class="tl-card">
+            <strong>Set up your search</strong>
+            <ul>
+              <li>Hire buyer's agent (aankoopmakelaar) — NVM or VBO certified</li>
+              <li>Set up Funda saved searches with push alerts (not daily digest)</li>
+            </ul>
+          </div>
+        </div>
+      </div>
+
+      <!-- Phase 2: Viewings -->
+      <div class="tl-row">
+        <div class="tl-left tl-empty"></div>
+        <div class="tl-mid">
+          <div class="tl-badge">−4w to Day 0</div>
+          <div class="tl-dot"></div>
+        </div>
+        <div class="tl-right">
+          <div class="tl-card">
+            <strong>Viewings &amp; due diligence</strong>
+            <ul>
+              <li>Check: ownership type (erfpacht?), energy label, VvE charge, WOZ value</li>
+              <li>Request VvE documents: MJOP, reserve fund balance, annual accounts</li>
+              <li>Pre-1970 property: check whether a foundation survey has been done</li>
+            </ul>
+          </div>
+        </div>
+      </div>
+
+      <!-- INTERSECTION: Offer Accepted -->
+      <div class="tl-row intersect">
+        <div class="tl-left tl-empty"></div>
+        <div class="tl-mid">
+          <div class="tl-badge">Day 0</div>
+          <div class="tl-dot"></div>
+          <div class="tl-intersect-label">Offer<br>Accepted</div>
+        </div>
+        <div class="tl-right">
+          <div class="tl-card">
+            <strong>Offer accepted</strong>
+            <ul>
+              <li>Submit sealed bid by deadline — bids are confidential</li>
+              <li>Verbal or email confirmation from seller's agent</li>
+              <li>Attach mortgage indicatie to your bid if the seller's agent requests proof of financing capacity — your aankoopmakelaar can also communicate your financial position verbally</li>
+            </ul>
+          </div>
+        </div>
+      </div>
+
+      <!-- Phase 4: Agree contract terms -->
+      <div class="tl-row">
+        <div class="tl-left tl-empty"></div>
+        <div class="tl-mid">
+          <div class="tl-badge">Days 1–7</div>
+          <div class="tl-dot"></div>
+        </div>
+        <div class="tl-right">
+          <div class="tl-card">
+            <strong>Agree contract terms</strong>
+            <ul>
+              <li>Seller's agent drafts the koopovereenkomst and sends to buyer's agent</li>
+              <li>Buyer's agent reviews and negotiates: price, transfer date, get-out clauses, movable items list</li>
+            </ul>
+            <div class="tl-duration">
+              <div class="tl-dur-header">Typical duration</div>
+              <div class="tl-dur-row"><span class="tl-dur-time">2–7 days</span><span class="tl-dur-what">Varies with how quickly both sides agree; straightforward offers close faster, disputed terms take longer</span></div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- INTERSECTION: Week 1 — Contract signed + Application submitted -->
+      <div class="tl-row intersect">
+        <div class="tl-left">
+          <div class="tl-card">
+            <strong>Submit mortgage application</strong>
+            <ul>
+              <li class="tl-if-advisor">Advisor submits full application to lender immediately</li>
+              <li class="tl-if-no-advisor">Submit application directly to lender</li>
+              <li>Commission an NWWI-registered taxateur independently — lender receives the report; you pay €500–750</li>
+              <li>NHG application submitted simultaneously if applicable</li>
+            </ul>
+            <div class="tl-prep">
+              <span class="tl-prep-label">Documents needed</span>
+              Payslips (3 months), employer statement (werkgeversverklaring), bank statements (3 months), signed purchase contract, valid ID
+            </div>
+          </div>
+        </div>
+        <div class="tl-mid">
+          <div class="tl-badge">Week 1</div>
+          <div class="tl-dot"></div>
+          <div class="tl-intersect-label">Both flows<br>kick off</div>
+        </div>
+        <div class="tl-right">
+          <div class="tl-card">
+            <strong>Purchase contract signed (voorlopig koopcontract)</strong>
+            <ul>
+              <li>3-day cooling-off (bedenktijd) starts at signing — can withdraw for any reason, no penalty</li>
+              <li>Book structural survey (bouwkundige keuring) immediately</li>
+            </ul>
+            <div class="tl-deadlines">
+              <div class="tl-dl-header">Deadlines from signing</div>
+              <div class="tl-dl-row"><span class="tl-dl-when">Day 3</span><span class="tl-dl-what">Bedenktijd ends — withdrawal now costs the 10% deposit</span></div>
+              <div class="tl-dl-row"><span class="tl-dl-when">Days 5–7</span><span class="tl-dl-what">Survey clause (bouwkundige keuring) — send cancellation notice if defects exceed threshold, or clause lapses</span></div>
+              <div class="tl-dl-row"><span class="tl-dl-when">Weeks 1–2</span><span class="tl-dl-what">Deposit (waarborgsom) payment due</span></div>
+              <div class="tl-dl-row"><span class="tl-dl-when">Weeks 4–6</span><span class="tl-dl-what">Financing clause (ontbindende voorwaarden) — mortgage must be approved; if refused after this date, deposit is forfeited</span></div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Deposit -->
+      <div class="tl-row">
+        <div class="tl-left tl-empty"></div>
+        <div class="tl-mid">
+          <div class="tl-badge">Week 1–2</div>
+          <div class="tl-dot"></div>
+        </div>
+        <div class="tl-right">
+          <div class="tl-card">
+            <strong>Pay deposit (waarborgsom)</strong>
+            <ul>
+              <li class="tl-if-guarantee">Submit bank guarantee letter to notary</li>
+              <li class="tl-if-no-guarantee">Cash transfer to notary's escrow account (derdengeldenrekening) — use the exact reference the notary provides</li>
+            </ul>
+            <div class="tl-prep">
+              <span class="tl-prep-label">Finding a notary</span>
+              Buyer selects and pays. Ask your buyer's agent for recommendations. Online notaries (Knab Notaris, Notarissen.nl) are cheaper for standard transactions (€600–900 vs €1,200–1,500). Use a traditional firm for complex cases (erfpacht, VvE disputes).
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Phase 6: Parallel work -->
+      <div class="tl-row">
+        <div class="tl-left">
+          <div class="tl-card">
+            <strong>Appraisal (taxatie) in progress</strong>
+            <ul>
+              <li>NWWI-registered taxateur (chosen by you, independent of all parties) visits property</li>
+              <li>Report delivered to lender — lender reviews application; may request additional documents</li>
+              <li>If application refused before financing clause deadline: cancel, deposit returned</li>
+            </ul>
+            <div class="tl-prep">
+              <span class="tl-prep-label">Finding a taxateur</span>
+              Must be NWWI-registered and independent of all parties. Ask your mortgage advisor or buyer's agent for recommendations, or search at nwwi.nl.
+            </div>
+            <div class="tl-duration">
+              <div class="tl-dur-row"><span class="tl-dur-time">1–2 weeks</span><span class="tl-dur-what">From commissioning to lender receiving the report</span></div>
+            </div>
+          </div>
+        </div>
+        <div class="tl-mid">
+          <div class="tl-badge">Weeks 2–3</div>
+          <div class="tl-dot"></div>
+        </div>
+        <div class="tl-right">
+          <div class="tl-card">
+            <strong>Structural survey (bouwkundige keuring)</strong>
+            <ul>
+              <li>Inspector visits property — attend in person</li>
+              <li>Written report within 2–3 business days with immediate repair cost estimate</li>
+              <li>If costs exceed clause threshold: send written cancellation before deadline → deposit returned</li>
+              <li>If below threshold: proceed or renegotiate price</li>
+            </ul>
+            <div class="tl-prep">
+              <span class="tl-prep-label">Finding an inspector</span>
+              Ask your buyer's agent for recommendations (2–3 trusted inspectors). Alternatively search at woningkeur.nl or verbouwkosten.nl. Inspector must be independent — no relationship with the seller or seller's agent.
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Phase 7: Mortgage offer -->
+      <div class="tl-row">
+        <div class="tl-left">
+          <div class="tl-card">
+            <strong>Mortgage offer (hypotheekofferte)</strong>
+            <ul>
+              <li>Receive formal offer from lender — check interest rate, fixed-rate period, conditions</li>
+              <li class="tl-if-advisor">Advisor reviews the offer with you before signing</li>
+              <li class="tl-if-no-advisor">Review offer terms carefully yourself — rate, fixed period, conditions; sign and return</li>
+              <li>Arrange buildings insurance (opstalverzekering) — lender requires proof before releasing funds</li>
+            </ul>
+            <div class="tl-duration">
+              <div class="tl-dur-row"><span class="tl-dur-time">3–6 weeks</span><span class="tl-dur-what">From application to offer; appraisal must arrive first, longer if lender requests additional documents</span></div>
+            </div>
+          </div>
+        </div>
+        <div class="tl-mid">
+          <div class="tl-badge">Weeks 4–5</div>
+          <div class="tl-dot"></div>
+        </div>
+        <div class="tl-right tl-empty"></div>
+      </div>
+
+      <!-- Phase 8: Notary prep -->
+      <div class="tl-row">
+        <div class="tl-left tl-empty"></div>
+        <div class="tl-mid">
+          <div class="tl-badge">Weeks 5–6</div>
+          <div class="tl-dot"></div>
+        </div>
+        <div class="tl-right">
+          <div class="tl-card">
+            <strong>Notary preparation</strong>
+            <ul>
+              <li>Notary performs Kadaster checks, bankruptcy checks on seller</li>
+              <li>Review financial settlement overview (nota van afrekening) — verify every line</li>
+            </ul>
+          </div>
+        </div>
+      </div>
+
+      <!-- INTERSECTION: Transfer Day -->
+      <div class="tl-row intersect">
+        <div class="tl-left">
+          <div class="tl-card">
+            <strong>Mortgage deed signed (hypotheekakte)</strong>
+            <ul>
+              <li>Sign at notary's office — both buyer and seller present</li>
+              <li>Lender releases funds; mortgage registered in Kadaster</li>
+            </ul>
+          </div>
+        </div>
+        <div class="tl-mid">
+          <div class="tl-badge">Week 6–8</div>
+          <div class="tl-dot"></div>
+          <div class="tl-intersect-label">Transfer<br>Day</div>
+        </div>
+        <div class="tl-right">
+          <div class="tl-card">
+            <strong>Transfer day (passeerdatum)</strong>
+            <ul>
+              <li>Final inspection (eindinspectie) — commonly the morning of transfer day itself; verify condition and agreed items present</li>
+              <li>Sign deed of transfer (akte van levering) at notary</li>
+              <li>Financial settlement completes; keys handed over</li>
+              <li>Take meter readings immediately on entering</li>
+            </ul>
+          </div>
+        </div>
+      </div>
+
+      <!-- Phase 10: Post-transfer -->
+      <div class="tl-row">
+        <div class="tl-left tl-empty"></div>
+        <div class="tl-mid">
+          <div class="tl-badge">Post-transfer</div>
+          <div class="tl-dot"></div>
+        </div>
+        <div class="tl-right">
+          <div class="tl-card">
+            <strong>Admin &amp; registration</strong>
+            <ul>
+              <li>Register new address with gemeente Amsterdam within 5 days</li>
+              <li>Transfer energy contract; register with Waternet</li>
+              <li>Contact VvE administrator; confirm service charge direct debit</li>
+              <li>Confirm life insurance (overlijdensrisicoverzekering) linked to mortgage is active</li>
+            </ul>
+          </div>
+        </div>
+      </div>
+
+    </div><!-- .tl-wrap -->
+  </div><!-- #tab-timeline -->
 
 </main>
 
@@ -1375,6 +1838,17 @@ function renderSensitivity() {
     `<table><thead><tr><th>Rate</th><th>Monthly Yr1</th><th>Breakeven</th></tr></thead><tbody>${rateRows}</tbody></table>`;
 }
 
+function syncTimelineFilters() {
+  const wrap = document.querySelector('.tl-wrap');
+  if (!wrap) return;
+  wrap.classList.toggle('no-advisor',   !S.mortgage_advisor);
+  wrap.classList.toggle('no-guarantee', !S.bank_guarantee);
+  const cbAdv = document.getElementById('tl-cb-advisor');
+  const cbGua = document.getElementById('tl-cb-guarantee');
+  if (cbAdv) cbAdv.checked = S.mortgage_advisor;
+  if (cbGua) cbGua.checked = S.bank_guarantee;
+}
+
 let activeTab = 'homeowner';
 
 function recalcAndRender() {
@@ -1387,6 +1861,7 @@ function recalcAndRender() {
   renderTable('tbl-homeowner', ht, homeownerCols);
   renderTable('tbl-renter',    rt, renterCols);
   if (activeTab === 'sensitivity') renderSensitivity();
+  syncTimelineFilters();
 }
 
 // ═══════════════════════════════════════════════════════
@@ -1441,6 +1916,18 @@ numParams.forEach(({ key, isPct, isInt }) => {
     if (key === 'invest_diff') {
       document.getElementById('invest-diff-controls').classList.toggle('disabled', !cb.checked);
     }
+    recalcAndRender();
+  });
+});
+
+// Timeline filter checkboxes (sync bidirectionally with sidebar + S state)
+[['tl-cb-advisor', 'mortgage_advisor'], ['tl-cb-guarantee', 'bank_guarantee']].forEach(([id, key]) => {
+  const el = document.getElementById(id);
+  if (!el) return;
+  el.addEventListener('change', () => {
+    S[key] = el.checked;
+    const sidebarCb = document.getElementById(`cb-${key}`);
+    if (sidebarCb) sidebarCb.checked = el.checked;
     recalcAndRender();
   });
 });

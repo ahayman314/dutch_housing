@@ -4,6 +4,9 @@
 
 ---
 
+## My Spark Notes
+
+
 ## Transaction Timeline at a Glance
 
 **1. Submit sealed bid with get-out clauses** (financing + survey)
