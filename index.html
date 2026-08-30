@@ -532,6 +532,23 @@ tr:last-child td { background: var(--light-blue); font-weight: 700; }
     <label><input type="checkbox" id="cb-mortgage_advisor" checked> Mortgage Advisor</label>
   </div>
 
+  <div class="param-section">Buying Costs</div>
+  <div class="input-group">
+    <label>Buyer's Agent Fee<span class="unit-hint">€</span></label>
+    <div class="input-row">
+      <input type="range" id="sl-buyers_agent_cost" min="0" max="20000" step="250" value="7500">
+      <input type="number"  id="num-buyers_agent_cost" min="0" max="20000" step="250" value="7500">
+    </div>
+    <div style="font-size:10px;opacity:.5;margin-top:2px;">Applied only when Buyer's Agent is checked.</div>
+  </div>
+  <div class="input-group">
+    <label>Renovations<span class="unit-hint">€</span></label>
+    <div class="input-row">
+      <input type="range" id="sl-renovations" min="0" max="150000" step="1000" value="0">
+      <input type="number"  id="num-renovations" min="0" max="150000" step="1000" value="0">
+    </div>
+  </div>
+
   <div class="param-section">Mortgage</div>
   <div class="input-group">
     <label>Loan-to-Value<span class="unit-hint">%</span></label>
@@ -673,7 +690,7 @@ tr:last-child td { background: var(--light-blue); font-weight: 700; }
 
       <div class="cost-section-label">Agent</div>
       <div class="cost-row">
-        <span class="label">Buyer's Agent <span class="note">(aankoopmakelaar — 1.5% + 21% VAT; strongly recommended in Amsterdam)</span></span>
+        <span class="label">Buyer's Agent <span class="note">(aankoopmakelaar — flat fee; strongly recommended in Amsterdam)</span></span>
         <span class="amount" id="c-buyers-agent">—</span>
       </div>
 
@@ -695,6 +712,10 @@ tr:last-child td { background: var(--light-blue); font-weight: 700; }
       <div class="cost-row">
         <span class="label">Structural Survey <span class="note">(bouwkundige keuring — recommended for pre-1980 properties)</span></span>
         <span class="amount">€300</span>
+      </div>
+      <div class="cost-row">
+        <span class="label">Renovations <span class="note">(verbouwing — one-time renovation / improvement budget)</span></span>
+        <span class="amount" id="c-renovations">—</span>
       </div>
       <div class="cost-row">
         <span class="label">Bank Guarantee <span class="note">(bankgarantie — ~1% of the 10% deposit; avoids tying up cash at signing)</span></span>
@@ -1286,6 +1307,8 @@ const S = {
   woz_value:        700000,
   tax_rate:         0.375,
   buyers_agent:     true,
+  buyers_agent_cost:7500,       // aankoopmakelaar flat fee (only applied when buyers_agent is on)
+  renovations:      0,          // one-time renovation budget added to buying costs
   bank_guarantee:   true,
   mortgage_advisor: true,
   appreciation:     0.04,
@@ -1328,8 +1351,9 @@ function calcBuyingCosts(s) {
     transfer_tax = s.purchase_price * 0.02;
   }
   const structural_survey  = 300;
-  const buyers_agent_cost  = s.buyers_agent ? s.purchase_price * 0.015 * 1.21 : 0;
-  const subtotal_property  = transfer_tax + structural_survey + buyers_agent_cost;
+  const buyers_agent_cost  = s.buyers_agent ? s.buyers_agent_cost : 0;
+  const renovations        = s.renovations || 0;
+  const subtotal_property  = transfer_tax + structural_survey + buyers_agent_cost + renovations;
 
   const notary_deed        = 600;
   const notary_mortgage    = 885;  // notary hypotheekakte (€750) + Kadaster mortgage registration (€135)
@@ -1346,7 +1370,7 @@ function calcBuyingCosts(s) {
 
   const total = subtotal_property + subtotal_txn - financing_deduction;
   return {
-    transfer_tax, structural_survey, buyers_agent_cost, subtotal_property,
+    transfer_tax, structural_survey, buyers_agent_cost, renovations, subtotal_property,
     notary_deed, notary_mortgage, kadaster, appraisal, mortgage_advisor, bank_guarantee_fee,
     subtotal_txn, financing_deduction, net_mortgage_costs, total_buying_costs: total,
     buying_costs_pct: total / s.purchase_price,
@@ -1654,6 +1678,7 @@ function renderCosts(bc, mc, sc, ht, rt) {
   // One-time buying costs
   setText('c-transfer-tax',        fmtEur(bc.transfer_tax));
   setText('c-buyers-agent',        bc.buyers_agent_cost > 0 ? fmtEur(bc.buyers_agent_cost) : '—');
+  setText('c-renovations',         bc.renovations > 0 ? fmtEur(bc.renovations) : '—');
   setText('c-bank-guarantee',      bc.bank_guarantee_fee > 0 ? fmtEur(bc.bank_guarantee_fee) : '—');
   setText('c-mortgage-advisor',    bc.mortgage_advisor > 0 ? fmtEur(bc.mortgage_advisor) : '—');
   setText('c-financing-deduction', '(' + fmtEur(bc.financing_deduction) + ')');
@@ -1875,6 +1900,8 @@ function recalcAndRender() {
 const numParams = [
   { key: 'purchase_price', isPct: false, isInt: true  },
   { key: 'woz_value',      isPct: false, isInt: true  },
+  { key: 'buyers_agent_cost', isPct: false, isInt: true },
+  { key: 'renovations',    isPct: false, isInt: true  },
   { key: 'ltv_pct',        isPct: false, isInt: true  },
   { key: 'interest_rate',  isPct: true,  isInt: false },
   { key: 'mortgage_term',  isPct: false, isInt: true  },
